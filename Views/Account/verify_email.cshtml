@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "Verify Email";
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>تفعيل البريد الإلكتروني | شفاء</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page">
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Navbar) ==================== -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+    <!-- ==================== نهاية الـ Navbar ==================== -->
+    <!-- ==================== محتوى الصفحة ==================== -->
+    <main class="auth-stage">
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <p class="eyebrow">خطوة أخيرة لتفعيل حسابك</p>
+                    <h1 class="auth-title">أكد بريدك الإلكتروني</h1>
+                    <p class="auth-subtitle">أرسلنا رمزًا من ٦ أرقام إلى بريدك الإلكتروني.</p>
+                    <!-- bdi: بيمنع الإيميل (إنجليزي) من إنه يلخبط ترتيب الجملة العربي -->
+                    <p class="auth-email"><bdi>a••••@@example.com</bdi></p>
+                </div>
+                <!-- data-next-page: الصفحة اللي نروحلها لما الرمز يكمل (مؤقت للمرحلة أ)
+             data-incomplete-message: الرسالة لو الرمز ناقص -->
+                <form action="#" class="auth-form" data-incomplete-message="أدخل الرمز كاملًا (٦ أرقام)" data-next-page="patient-dashboard.html" method="post">
+                    <!-- الخانات الستة: مفيهاش name عشان ما تتبعتش لوحدها، الرمز كامل بيتبعت في Code
+               كل خانة ليها label مخفي لقارئ الشاشة -->
+                    <div class="form-group">
+                        <span class="form-label" id="OtpLabel">رمز التحقق</span>
+                        <div aria-labelledby="OtpLabel" class="otp-group" role="group">
+                            <label class="visually-hidden" for="Digit1">الرقم ١ من رمز التحقق</label>
+                            <input autocomplete="one-time-code" class="otp-input" id="Digit1" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit2">الرقم ٢ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit2" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit3">الرقم ٣ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit3" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit4">الرقم ٤ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit4" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit5">الرقم ٥ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit5" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit6">الرقم ٦ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit6" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                        </div>
+                        <input id="Code" name="Code" type="hidden" />
+                        <p class="form-hint">الرمز صالح لمدة ١٠ دقائق. لا تشاركه مع أي شخص.</p>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">تأكيد البريد وتفعيل الحساب</button>
+                    <!-- نفس عدّاد js/reset-link-sent.js: بيدور على id="resend-button" و data-wait-text و data-ready-text -->
+                    <button class="resend-text" data-ready-text="إعادة إرسال الرمز" data-wait-text="إعادة إرسال الرمز خلال" disabled="" id="resend-button" type="button">إعادة إرسال الرمز خلال ٠٠:٥٩</button>
+                    <p class="auth-switch">
+                        <!-- register بقت في AccountController -->
+                        <a class="link" asp-controller="Account" asp-action="register">تعديل البريد الإلكتروني</a>
+                    </p>
+                    <div class="info-box">
+                        <p class="info-box-title">بعد التفعيل</p>
+                        <p>بعد التفعيل، أكمل تسجيل الدخول للوصول إلى المساحة المناسبة لنوع حسابك. تُمنح الصلاحيات وفق دور الحساب، وحسابات الإدارة تتطلب دعوة موثقة.</p>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+    <!-- ==================== نهاية محتوى الصفحة ==================== -->
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Footer) ==================== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+    <!-- ==================== نهاية الـ Footer ==================== -->
+    <script src="~/js/otp.js"></script>
+    <!-- بنستخدم نفس ملف العدّاد بتاع صفحة "تم إرسال الرابط" -->
+    <script src="~/js/reset-link-sent.js"></script>
+    <script src="~/js/auth-language.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+</body>
+</html>

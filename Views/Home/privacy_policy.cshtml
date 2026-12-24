@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Privacy Policy";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>سياسة الخصوصية | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="~/css/main-style.css" rel="stylesheet">
+    <link href="~/css/responsive.css" rel="stylesheet">
+    <link href="~/css/language-ui.css" rel="stylesheet">
+    <style>
+        .policy-wrap {
+            width: min(900px,calc(100% - 32px));
+            margin: 64px auto;
+            padding: clamp(24px,5vw,48px);
+            background: #fff;
+            border: 1px solid #e2eceb;
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(20,60,60,.08);
+            line-height: 2
+        }
+
+            .policy-wrap h1 {
+                color: #14565a
+            }
+
+            .policy-wrap h2 {
+                margin-top: 28px;
+                color: #176d70;
+                font-size: 1.2rem
+            }
+
+        .policy-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px
+        }</style>
+    </head>
+    <body>
+        <main class="policy-wrap"><a asp-controller="Home" asp-action="Index" class="sidebar-brand">شفاء</a><h1>سياسة الخصوصية</h1><p>نوضح هنا بصورة مبسطة كيفية تعامل منصة شفاء مع بيانات الحساب والملف الطبي والحجوزات.</p><h2>البيانات التي يقدمها المستخدم</h2><p>تتضمن بيانات الحساب، معلومات التواصل، الملف الطبي، المواعيد، الروشتات، وطلبات الصيدليات المحفوظة في قاعدة بيانات الخادم.</p><h2>استخدام البيانات</h2><p>الغرض هو تقديم خدمات الرعاية الصحية الرقمية وربط المريض بالطبيب والصيدلية وإدارة الحسابات بأمان.</p><h2>حماية البيانات والأمان</h2><p>يتم تشفير كلمات المرور عبر خوارزميات تجزئة معتمدة، وحماية الجلسات بملفات تعريف ارتباط مؤمّنة، وفرض الاتصال المشفر عبر بروتوكول HTTPS مع رؤوس حماية المتصفح وضوابط التحقق من الصلاحيات.</p><h2>مشاركة البيانات</h2><p>يقتصر الاطلاع على الملف الطبي والروشتات والمحادثات على المريض والأطراف الطبية أو الإدارية المخولة فقط وفق سياسة الخصوصية المعتمدة.</p><div class="policy-actions"><a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة للرئيسية</a><a class="btn btn-soft" asp-controller="Home" asp-action="Index" asp-fragment="support">تواصل مع شفاء</a></div></main>
+        <script src="~/js/auth-language.js"></script>
+    </body>
+</html>

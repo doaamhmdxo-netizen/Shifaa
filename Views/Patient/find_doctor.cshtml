@@ -1,0 +1,234 @@
+@using SHIFAA.Models
+@{
+    ViewData["Title"] = "Find Doctor";
+    var userName = ViewBag.UserName as string;
+    var doctors = ViewBag.Doctors as List<DoctorDirectoryViewModel> ?? new List<DoctorDirectoryViewModel>();
+    var specialties = ViewBag.Specialties as List<string> ?? new List<string>();
+    var areas = ViewBag.Areas as List<string> ?? new List<string>();
+    var selectedArea = ViewBag.SelectedArea as string ?? string.Empty;
+    var maxFee = ViewBag.MaxFee is int mf ? mf : 800;
+    var selectedMax = ViewBag.SelectedMax is int sm ? sm : maxFee;
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+    var selectedSpecialty = ViewBag.SelectedSpecialty as string ?? string.Empty;
+    var sortBy = ViewBag.SortBy as string ?? string.Empty;
+
+    string Ar(string text) => string.Concat(text.Select(c => c >= '0' && c <= '9' ? (char)('٠' + (c - '0')) : c));
+}
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ابحث عن طبيب | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/page-find-doctor.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/online-services.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body data-role="patient">
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar-brand" asp-controller="Patient" asp-action="patient_dashboard">
+                <span class="sidebar-logo-icon"><i data-lucide="plus"></i></span>
+                <span class="sidebar-logo">شفاء</span>
+            </a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p>
+            <p class="sidebar-section-title">مساحة المريض</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard"><i data-lucide="house"></i><span>الرئيسية</span></a>
+                <a aria-current="page" class="nav-item active" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="search"></i><span>ابحث عن طبيب</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="my-appointments"><i data-lucide="calendar"></i><span>مواعيدي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="chats"><i data-lucide="messages-square"></i><span>محادثاتي مع الأطباء</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="medical"><i data-lucide="file-text"></i><span>ملفي الطبي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="prescriptions"><i data-lucide="file-check-2"></i><span>روشتاتي الطبية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="nearest_pharmacy"><i data-lucide="map-pin"></i><span>أقرب صيدلية</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div aria-label="إرسال رسالة إلى فريق شفاء" class="help-card" role="button" tabindex="0">
+                    <i data-lucide="circle-help"></i>
+                    <p class="help-card-title">محتاج مساعدة؟</p>
+                    <p class="help-card-text">فريق شفاء معاك خطوة بخطوة</p>
+                </div>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="settings"><i data-lucide="sun"></i><span>الإعدادات</span></a>
+                @if (!string.IsNullOrWhiteSpace(userName))
+                {
+                    <a class="nav-item" asp-controller="Account" asp-action="logout"><i data-lucide="log-out"></i><span>تسجيل الخروج</span></a>
+                }
+                else
+                {
+                    <a class="nav-item" asp-controller="Account" asp-action="login"><i data-lucide="log-in"></i><span>تسجيل الدخول</span></a>
+                }
+            </div>
+        </aside>
+
+        <div class="dashboard-body">
+            <header class="topbar">
+                <button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <p class="topbar-location-title">القاهرة والجيزة</p>
+                        <p class="topbar-location-text">رعايتك الصحية في مكان واحد</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                    <button aria-label="الإشعارات" class="notification-btn" type="button"><i data-lucide="bell"></i></button>
+                    <div class="topbar-user">
+                        <p class="topbar-user-name">أهلًا، @(string.IsNullOrWhiteSpace(userName) ? "زائر" : userName)</p>
+                        <p class="topbar-user-role">@(string.IsNullOrWhiteSpace(userName) ? "تصفح الأطباء" : "حساب المريض")</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">ابحث عن طبيبك المناسب</h1>
+                        <p class="page-subtitle">استعرض الأطباء المسجلين في شفاء وقارن التخصص والمنطقة والتقييم وسعر الكشف.</p>
+                    </div>
+                </div>
+
+                @if (TempData["BookingError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">
+                        @TempData["BookingError"]
+                    </div>
+                }
+
+                <form asp-controller="Patient" asp-action="find_doctor" class="find-form" method="get">
+                    <div class="card search-card">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="visually-hidden" for="SearchTerm">البحث بالاسم أو التخصص أو المنطقة</label>
+                            <input class="form-input" id="SearchTerm" name="searchTerm" placeholder="ابحث باسم الطبيب أو التخصص أو المنطقة..." type="search" value="@searchTerm" />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="visually-hidden" for="Specialty">التخصص</label>
+                            <select class="form-input" id="Specialty" name="specialty">
+                                <option value="">كل التخصصات</option>
+                                @foreach (var spec in specialties)
+                                {
+                                    <option selected="@(string.Equals(spec, selectedSpecialty, StringComparison.OrdinalIgnoreCase))" value="@spec">@spec</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="visually-hidden" for="SortBy">الترتيب</label>
+                            <select class="form-input" id="SortBy" name="sortBy">
+                                <option selected="@(string.IsNullOrEmpty(sortBy))" value="">الأحدث انضمامًا</option>
+                                <option selected="@(sortBy == "Rating")" value="Rating">الأعلى تقييمًا</option>
+                                <option selected="@(sortBy == "PriceLow")" value="PriceLow">السعر: من الأقل للأعلى</option>
+                                <option selected="@(sortBy == "PriceHigh")" value="PriceHigh">السعر: من الأعلى للأقل</option>
+                                <option selected="@(sortBy == "Experience")" value="Experience">الأكثر خبرة</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" type="submit"><i data-lucide="search"></i> بحث</button>
+                    </div>
+
+                    <div class="results-layout">
+                        <aside class="card filters-card" style="padding: 20px;">
+                            <div class="filters-header">
+                                <h2 class="panel-title" style="margin:0;">تصفية النتائج</h2>
+                                <a class="text-link" asp-controller="Patient" asp-action="find_doctor">إعادة ضبط</a>
+                            </div>
+
+                            <fieldset class="filter-group">
+                                <legend class="filter-title">المنطقة / العنوان</legend>
+                                <select class="form-input" id="Area" name="area">
+                                    <option value="">كل المناطق</option>
+                                    @foreach (var item in areas)
+                                    {
+                                        <option selected="@(string.Equals(item, selectedArea, StringComparison.OrdinalIgnoreCase))" value="@item">@item</option>
+                                    }
+                                </select>
+                            </fieldset>
+
+                            <fieldset class="filter-group">
+                                <legend class="filter-title">الحد الأقصى لسعر الكشف</legend>
+                                <input class="price-range" id="MaxPrice" max="@maxFee" min="0" name="maxPrice" step="50" type="range" value="@selectedMax" />
+                                <output class="price-output" data-template="٠ ج.م – {value} ج.م" for="MaxPrice" id="price-output">٠ ج.م – @Ar(selectedMax.ToString()) ج.م</output>
+                            </fieldset>
+                        </aside>
+
+                        <section aria-label="نتائج البحث عن الأطباء">
+                            <div class="results-header">
+                                <h2 class="panel-title" style="margin:0;">@Ar(doctors.Count.ToString()) نتائج مطابقة</h2>
+                            </div>
+
+                            <div class="result-list">
+                                @if (doctors.Count == 0)
+                                {
+                                    <div class="card" style="padding: 24px; text-align: center;">
+                                        <p style="margin: 0 0 12px;">لا توجد نتائج مطابقة لخيارات البحث الحالية.</p>
+                                        <a class="btn btn-soft" asp-controller="Patient" asp-action="find_doctor">عرض جميع الأطباء</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    @foreach (var doc in doctors)
+                                    {
+                                        var initial = (doc.FullName.Replace("د.", "").Trim() + "ش")[0].ToString();
+                                        var fee = doc.ConsultationFee.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                                        var locationText = string.Join(" · ", new[] { doc.ClinicName, doc.ClinicAddress }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                                        <article class="card doctor-card">
+                                            <span aria-hidden="true" class="doctor-card-photo" style="display:flex;align-items:center;justify-content:center;background:#e2eceb;color:#14565a;font-weight:800;font-size:1.75rem;">@initial</span>
+                                            <div class="doctor-card-info">
+                                                <h3 class="doctor-card-name">@doc.FullName</h3>
+                                                <p class="doctor-card-specialty">@doc.Specialty</p>
+                                                @if (doc.ReviewCount > 0)
+                                                {
+                                                    <p class="rating" style="margin:0;">★ @Ar(doc.AverageRating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) <span class="rating-count">(@Ar(doc.ReviewCount.ToString()) تقييم)</span></p>
+                                                }
+                                                else
+                                                {
+                                                    <p class="rating" style="margin:0;color:#64748b;font-weight:500;">لم يُقيّم بعد</p>
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(locationText))
+                                                {
+                                                    <p class="doctor-card-location"><i data-lucide="map-pin"></i><span>@locationText</span></p>
+                                                }
+                                                @if (doc.ExperienceYears > 0)
+                                                {
+                                                    <span class="badge badge-success">خبرة @Ar(doc.ExperienceYears.ToString()) سنة</span>
+                                                }
+                                            </div>
+                                            <div class="doctor-card-side">
+                                                <p class="doctor-card-price">@Ar(fee) ج.م</p>
+                                                <p class="doctor-card-price-label">سعر الكشف</p>
+                                                <a class="btn btn-primary btn-block" asp-controller="Patient" asp-action="book_appointment" asp-route-doctorId="@doc.Id">احجز موعد</a>
+                                                <a class="doctor-card-profile link" asp-controller="Doctor" asp-action="doctor_profile" asp-route-id="@doc.Id">عرض الملف والتقييمات</a>
+                                            </div>
+                                        </article>
+                                    }
+                                }
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-inner">
+                    <p>شفاء / القاهرة والجيزة</p>
+                    <p>رعايتك الصحية في مكان واحد</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/workflows.js" asp-append-version="true"></script>
+    <script src="~/js/find-doctor.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "خطأ في الصفحة | شِفاء";
+    ViewData["NoIndex"] = true;
+    Layout = null;
+    var statusCode = ViewBag.StatusCode as int? ?? 500;
+    var (heading, message) = statusCode switch
+    {
+        404 => ("الصفحة غير موجودة (404)", "الرابط الذي تحاول الوصول إليه غير متاح أو ربما تم نقله."),
+        403 => ("غير مصرح بالوصول (403)", "لا تملك صلاحية الوصول إلى هذه الصفحة."),
+        429 => ("محاولات كثيرة متتالية (429)", "برجاء الانتظار قليلًا ثم المحاولة مرة أخرى."),
+        _ => ("حدث خطأ غير متوقع", "نعتذر عن هذا الخلل المؤقت. تم تسجيل الطلب ويمكنك المحاولة مرة أخرى.")
+    };
+}
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@heading | شِفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="auth-page">
+    <main class="auth-stage" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+        <section class="card" style="max-width:560px;width:100%;text-align:center;padding:36px 28px;">
+            <p class="eyebrow" style="color:#087780;font-weight:800;margin-bottom:8px;">منصة شِفاء</p>
+            <h1 style="margin:0 0 12px;color:#14565a;font-size:1.7rem;">@heading</h1>
+            <p style="color:#475569;line-height:1.8;margin:0 0 24px;">@message</p>
+            @if (Model != null && Model.ShowRequestId)
+            {
+                <p style="font-size:0.82rem;color:#64748b;margin-bottom:20px;">
+                    رمز المتابعة: <code>@Model.RequestId</code>
+                </p>
+            }
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة للرئيسية</a>
+                <a class="btn btn-soft" asp-controller="Patient" asp-action="find_doctor">تصفح الأطباء</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

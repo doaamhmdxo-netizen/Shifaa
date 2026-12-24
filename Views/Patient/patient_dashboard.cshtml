@@ -1,0 +1,546 @@
+@model PatientDashboardViewModel
+@using SHIFAA.Data
+@using System.Globalization
+@{
+    ViewData["Title"] = "Patient Dashboard";
+    var patientDisplayName = Model.PatientDisplayName;
+    var appointments = Model.Appointments;
+    var prescriptions = Model.Prescriptions;
+    var activeWarnings = Model.ActiveWarnings;
+    var doctorProfileIds = Model.DoctorProfileIds;
+    var patientAccount = Model.PatientAccount;
+    var med = Model.MedicalRecord;
+
+    var nextAppointment = appointments
+        .Where(a => a.Status != "ملغى" && a.Status != "مكتمل")
+        .OrderBy(a => a.AppointmentAt ?? DateTime.MaxValue)
+        .FirstOrDefault() ?? appointments.FirstOrDefault();
+
+    string bmiDisplay = "غير مسجل";
+    if (med?.HeightCm is > 0 && med?.WeightKg is > 0)
+    {
+        var hMeters = (double)med.HeightCm.Value / 100.0;
+        bmiDisplay = ((double)med.WeightKg.Value / (hMeters * hMeters)).ToString("0.0", CultureInfo.InvariantCulture);
+    }
+
+    string bpDisplay = (med?.BloodPressureSystolic != null && med?.BloodPressureDiastolic != null)
+        ? $"{med.BloodPressureSystolic}/{med.BloodPressureDiastolic} mmHg"
+        : "غير مسجل";
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>مساحة المريض | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/page-home.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/chat-workflows.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body data-role="patient">
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar-brand" asp-controller="Patient" asp-action="patient_dashboard">
+                <span class="sidebar-logo-icon"><i data-lucide="plus"></i></span>
+                <span class="sidebar-logo">شفاء</span>
+            </a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p>
+            <p class="sidebar-section-title">مساحة المريض</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a aria-current="page" class="nav-item active" asp-controller="Patient" asp-action="patient_dashboard">
+                    <i data-lucide="house"></i><span>الرئيسية</span>
+                </a>
+                <a class="nav-item" asp-controller="Patient" asp-action="find_doctor">
+                    <i data-lucide="search"></i><span>ابحث عن طبيب</span>
+                </a>
+                <a class="nav-item" href="#my-appointments">
+                    <i data-lucide="calendar"></i><span>مواعيدي</span>
+                </a>
+                <a class="nav-item" data-wf-tab="chats" href="#chats"><i data-lucide="messages-square"></i><span>محادثاتي مع الأطباء</span></a>
+                <a class="nav-item" href="#medical">
+                    <i data-lucide="file-text"></i><span>ملفي الطبي</span>
+                </a>
+                <a class="nav-item" href="#prescriptions"><i data-lucide="file-check-2"></i><span>روشتاتي الطبية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="nearest_pharmacy">
+                    <i data-lucide="map-pin"></i><span>أقرب صيدلية</span>
+                </a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div aria-label="إرسال رسالة إلى فريق شفاء" class="help-card" role="button" tabindex="0">
+                    <i data-lucide="circle-help"></i>
+                    <p class="help-card-title">محتاج مساعدة؟</p>
+                    <p class="help-card-text">فريق شفاء معاك خطوة بخطوة</p>
+                </div>
+                <a class="nav-item" href="#settings">
+                    <i data-lucide="settings"></i><span>الإعدادات</span>
+                </a>
+                <a class="nav-item" asp-controller="Account" asp-action="logout">
+                    <i data-lucide="log-out"></i><span>تسجيل الخروج</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="dashboard-body">
+            <header class="topbar">
+                <button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <p class="topbar-location-title">القاهرة والجيزة</p>
+                        <p class="topbar-location-text">رعايتك الصحية في مكان واحد</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                    <button aria-label="الإشعارات" class="notification-btn" type="button">
+                        <i data-lucide="bell"></i>
+                    </button>
+                    <div class="topbar-user">
+                        <p class="topbar-user-name">أهلًا، @patientDisplayName</p>
+                        <p class="topbar-user-role">حساب المريض</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                @foreach (var warn in activeWarnings)
+                {
+                    <div class="info-box" style="color: #92400e; border-color: #fbbf24; background-color: #fffbeb; margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div>
+                            <strong>تنبيه رسمي من إدارة شفاء (@warn.CreatedAt.AddHours(2).ToString("yyyy-MM-dd")):</strong>
+                            <div>@warn.Reason</div>
+                        </div>
+                        <form asp-controller="Patient" asp-action="AcknowledgeWarning" method="post">
+                            @Html.AntiForgeryToken()
+                            <input name="warningId" type="hidden" value="@warn.Id" />
+                            <button class="btn btn-soft" style="padding:6px 12px;font-size:0.85rem;" type="submit">تم الاطلاع</button>
+                        </form>
+                    </div>
+                }
+                @if (TempData["BookingError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">@TempData["BookingError"]</div>
+                }
+                @if (TempData["BookingSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["BookingSuccess"]</div>
+                }
+                @if (TempData["MedicalSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["MedicalSuccess"]</div>
+                }
+                @if (TempData["SettingsError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">@TempData["SettingsError"]</div>
+                }
+                @if (TempData["SettingsSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["SettingsSuccess"]</div>
+                }
+
+                <!-- ==================== تبويب 1: الرئيسية ==================== -->
+                <div data-tab-panel="overview">
+                    <section class="greeting">
+                        <div>
+                            <h1 class="greeting-title"><span aria-hidden="true" class="greeting-health-icon"><i data-lucide="heart-pulse"></i></span><span>أهلًا بك، @patientDisplayName</span></h1>
+                            <p class="greeting-text">خطوة بسيطة النهارده، تفرق في صحتك بكرة.</p>
+                        </div>
+                        <p class="greeting-date">القاهرة والجيزة</p>
+                    </section>
+
+                    <section class="hero-banner">
+                        <div class="hero-text">
+                            <h2 class="hero-title">شفاء معاك، في كل خطوة</h2>
+                            <p class="hero-desc">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية.</p>
+                            <p class="hero-note">أطباء متخصصون في القاهرة والجيزة، أقرب مما تتخيل.</p>
+                            <div class="hero-actions">
+                                <a class="btn btn-primary" asp-controller="Patient" asp-action="find_doctor">
+                                    <span>ابحث عن طبيب</span><i data-lucide="arrow-left"></i>
+                                </a>
+                                <a class="btn btn-light" href="#my-appointments">عرض مواعيدي</a>
+                            </div>
+                        </div>
+                        <img alt="طبيبة بتفحص مريض في العيادة" class="hero-image" height="450" src="~/images/auth-hero.jpg" width="640" />
+                    </section>
+
+                    <section aria-label="ملخص سريع" class="stats-grid">
+                        <article class="card stat-card">
+                            <p class="stat-label">موعدك القادم</p>
+                            <p class="stat-value">@(nextAppointment?.AppointmentTime ?? "لا يوجد موعد")</p>
+                            <p class="stat-note">@(nextAppointment?.DoctorName ?? "احجز موعدك الآن")</p>
+                        </article>
+                        <article class="card stat-card">
+                            <p class="stat-label">وصفاتك الطبية</p>
+                            <p class="stat-value">@prescriptions.Count وصفات</p>
+                            <p class="stat-note"><a class="text-link" href="#prescriptions">عرض روشتاتي</a></p>
+                        </article>
+                        <article class="card stat-card">
+                            <p class="stat-label">إجمالي مواعيدك</p>
+                            <p class="stat-value">@appointments.Count مواعيد</p>
+                            <p class="stat-note"><a class="text-link" href="#my-appointments">عرض سجل المواعيد</a></p>
+                        </article>
+                    </section>
+
+                    <section class="section">
+                        <div class="section-header">
+                            <h2 class="section-title">موعدك القادم</h2>
+                            <a class="section-link" asp-controller="Patient" asp-action="find_doctor">
+                                <span>حجز موعد جديد</span><i data-lucide="arrow-left"></i>
+                            </a>
+                        </div>
+                        <div class="appointment-row">
+                            <article class="card appointment-card">
+                                <img alt="@(nextAppointment?.DoctorName ?? "موعد طبي")" class="doctor-photo" height="64" src="~/images/doctor-mohamed-hassan.jpg" width="64" />
+                                <div class="appointment-doctor">
+                                    <h3 class="doctor-name">@(nextAppointment?.DoctorName ?? "لا يوجد موعد مسجل")</h3>
+                                    <p class="doctor-specialty">@(nextAppointment?.VisitType ?? "ابحث عن طبيب واحجز استشارتك")</p>
+                                    <p class="doctor-location">
+                                        <i data-lucide="map-pin"></i>
+                                        <span>الحالة: @(nextAppointment?.Status ?? "بانتظار الحجز")</span>
+                                    </p>
+                                </div>
+                                <div class="appointment-time">
+                                    <p class="appointment-date">@(nextAppointment?.AppointmentTime ?? "لم يتم التحديد")</p>
+                                    <a class="btn btn-soft" asp-controller="Patient" asp-action="find_doctor">حجز موعد</a>
+                                    @if (nextAppointment?.DoctorUserId != null)
+                                    {
+                                        <button aria-label="محادثة مع الطبيب" class="appointment-chat-btn js-open-patient-chat" data-peer-id="@nextAppointment.DoctorUserId" data-peer-name="@nextAppointment.DoctorName" title="محادثة مع الطبيب" type="button"><i data-lucide="message-circle"></i></button>
+                                    }
+                                </div>
+                            </article>
+
+                            <aside class="card-dark pharmacy-card">
+                                <h3 class="pharmacy-title">دواءك أقرب ليك</h3>
+                                <p class="pharmacy-text">اكتشف الصيدليات المفتوحة حواليك</p>
+                                <p class="pharmacy-location">القاهرة والجيزة · صيدليات قريبة</p>
+                                <a class="btn btn-accent btn-block" asp-controller="Patient" asp-action="nearest_pharmacy">
+                                    <span>اعرض أقرب صيدلية</span><i data-lucide="arrow-left"></i>
+                                </a>
+                            </aside>
+                        </div>
+                    </section>
+
+                    <section class="section" id="specialties">
+                        <h2 class="section-title">تخصصات تناسب احتياجك</h2>
+                        <div class="specialties-grid">
+                            <a class="card specialty-card" asp-controller="Patient" asp-action="find_doctor" asp-route-specialty="cardiology">
+                                <span class="specialty-icon"><i data-lucide="heart"></i></span>
+                                <div>
+                                    <h3 class="specialty-name">قلب وأوعية</h3>
+                                    <p class="specialty-text">نبض مطمئن</p>
+                                </div>
+                            </a>
+                            <a class="card specialty-card" asp-controller="Patient" asp-action="find_doctor" asp-route-specialty="internal-medicine">
+                                <span class="specialty-icon"><i data-lucide="plus"></i></span>
+                                <div>
+                                    <h3 class="specialty-name">باطنة</h3>
+                                    <p class="specialty-text">صحتك من الداخل</p>
+                                </div>
+                            </a>
+                            <a class="card specialty-card" asp-controller="Patient" asp-action="find_doctor" asp-route-specialty="pediatrics">
+                                <span class="specialty-icon"><i data-lucide="sparkle"></i></span>
+                                <div>
+                                    <h3 class="specialty-name">أطفال</h3>
+                                    <p class="specialty-text">رعاية للصغار</p>
+                                </div>
+                            </a>
+                            <a class="card specialty-card" asp-controller="Patient" asp-action="find_doctor" asp-route-specialty="dentistry">
+                                <span class="specialty-icon"><i data-lucide="diamond"></i></span>
+                                <div>
+                                    <h3 class="specialty-name">أسنان</h3>
+                                    <p class="specialty-text">ابتسامة صحية</p>
+                                </div>
+                            </a>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 2: مواعيدي ==================== -->
+                <div data-tab-panel="my-appointments" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">مواعيدي (@appointments.Count)</h1>
+                            <p class="page-subtitle">تابعي كل مواعيدك الحالية والسابقة مع الأطباء أو ابدأي المحادثة أو أضيفي تقييمك.</p>
+                        </div>
+                        <a class="btn btn-primary" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="plus"></i> حجز موعد جديد</a>
+                    </div>
+
+                    <section class="section" id="my-appointments">
+                        <div class="card">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">الطبيب</th>
+                                            <th scope="col">الموعد</th>
+                                            <th scope="col">نوع الزيارة</th>
+                                            <th scope="col">الحالة</th>
+                                            <th scope="col">الإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (appointments.Count == 0)
+                                        {
+                                            <tr><td colspan="5">لا توجد مواعيد مسجّلة حتى الآن.</td></tr>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var appt in appointments)
+                                            {
+                                                var badgeClass = appt.Status switch
+                                                {
+                                                    "تم التأكيد" or "مكتمل" => "badge-success",
+                                                    "ملغى" => "badge-danger",
+                                                    _ => "badge-warning"
+                                                };
+                                                <tr>
+                                                    <td class="person-cell">@appt.DoctorName</td>
+                                                    <td>@appt.AppointmentTime</td>
+                                                    <td>@appt.VisitType</td>
+                                                    <td><span class="badge @badgeClass">@appt.Status</span></td>
+                                                    <td>
+                                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                            @if (appt.DoctorUserId != null)
+                                                            {
+                                                                <button class="btn btn-soft js-open-patient-chat" data-peer-id="@appt.DoctorUserId" data-peer-name="@appt.DoctorName" style="padding:5px 10px;font-size:0.8rem;" type="button">محادثة</button>
+                                                                @if (appt.Status != "ملغى" && doctorProfileIds.TryGetValue(appt.DoctorUserId.Value, out var docProfileId))
+                                                                {
+                                                                    <a class="btn btn-soft" asp-controller="Doctor" asp-action="doctor_profile" asp-fragment="reviews" asp-route-id="@docProfileId" style="padding:5px 10px;font-size:0.8rem;">تقييم الطبيب</a>
+                                                                }
+                                                            }
+                                                            @if (appt.Status != "مكتمل" && appt.Status != "ملغى")
+                                                            {
+                                                                <form asp-controller="Patient" asp-action="CancelAppointment" method="post" style="display:inline;">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input name="appointmentId" type="hidden" value="@appt.Id" />
+                                                                    <button class="btn btn-soft" style="padding:5px 10px;font-size:0.8rem;color:#b91c1c;" type="submit">إلغاء</button>
+                                                                </form>
+                                                            }
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 3: محادثاتي مع الأطباء ==================== -->
+                <div data-tab-panel="chats" hidden=""></div>
+
+                <!-- ==================== تبويب 4: ملفي الطبي (محفوظ في SQL Server) ==================== -->
+                <div data-tab-panel="medical" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">ملفي الطبي</h1>
+                            <p class="page-subtitle">ملف صحي شامل محفوظ في قاعدة البيانات ليطّلع عليه طبيبك عند المتابعة.</p>
+                        </div>
+                    </div>
+
+                    <section class="wf-medical-overview" aria-label="ملخص المؤشرات الصحية" style="margin-bottom:20px;">
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="droplet"></i></span><div><span class="wf-medical-metric-label">فصيلة الدم</span><strong class="wf-medical-metric-value">@(string.IsNullOrWhiteSpace(med?.BloodType) || med.BloodType == "غير محددة" ? "غير مسجل" : med.BloodType)</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="calculator"></i></span><div><span class="wf-medical-metric-label">مؤشر كتلة الجسم</span><strong class="wf-medical-metric-value">@bmiDisplay</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="activity"></i></span><div><span class="wf-medical-metric-label">ضغط الدم</span><strong class="wf-medical-metric-value">@bpDisplay</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="heart-pulse"></i></span><div><span class="wf-medical-metric-label">معدل النبض</span><strong class="wf-medical-metric-value">@(med?.HeartRateBpm != null ? $"{med.HeartRateBpm} نبضة/دقيقة" : "غير مسجل")</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="thermometer"></i></span><div><span class="wf-medical-metric-label">درجة الحرارة</span><strong class="wf-medical-metric-value">@(med?.BodyTemperatureC != null ? $"{med.BodyTemperatureC.Value.ToString("0.0", CultureInfo.InvariantCulture)} °C" : "غير مسجل")</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="wind"></i></span><div><span class="wf-medical-metric-label">الأكسجين بالدم</span><strong class="wf-medical-metric-value">@(med?.OxygenSaturationPercent != null ? $"{med.OxygenSaturationPercent.Value.ToString("0.#", CultureInfo.InvariantCulture)}%" : "غير مسجل")</strong></div></article>
+                        <article class="wf-medical-metric-card"><span class="wf-medical-metric-icon"><i data-lucide="droplet"></i></span><div><span class="wf-medical-metric-label">مستوى السكر</span><strong class="wf-medical-metric-value">@(med?.BloodGlucoseMgDl != null ? $"{med.BloodGlucoseMgDl.Value.ToString("0.#", CultureInfo.InvariantCulture)} mg/dL" : "غير مسجل")</strong></div></article>
+                    </section>
+
+                    <form asp-controller="Patient" asp-action="SaveMedicalRecord" class="wf-medical-form" id="wf-medical-record" method="post">
+                        @Html.AntiForgeryToken()
+                        <section class="wf-panel wf-medical-section">
+                            <div class="wf-panel-head"><div><span class="wf-section-kicker">01 · بيانات الجسم</span><h3>البيانات الأساسية ومؤشر كتلة الجسم</h3></div><i data-lucide="user-round"></i></div>
+                            <div class="wf-screen-grid">
+                                <div class="wf-field wf-col-4">
+                                    <label for="wf-blood">فصيلة الدم</label>
+                                    <select id="wf-blood" name="bloodType">
+                                        @foreach (var bt in new[] { "غير محددة", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" })
+                                        {
+                                            <option selected="@(med?.BloodType == bt)" value="@bt">@bt</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="wf-field wf-col-4">
+                                    <label for="wf-height">الطول (سم)</label>
+                                    <input id="wf-height" max="250" min="30" name="heightCm" placeholder="مثال: 170" step="0.1" type="number" value="@(med?.HeightCm?.ToString("0.#", CultureInfo.InvariantCulture))" />
+                                </div>
+                                <div class="wf-field wf-col-4">
+                                    <label for="wf-weight">الوزن (كجم)</label>
+                                    <input id="wf-weight" max="500" min="1" name="weightKg" placeholder="مثال: 70" step="0.1" type="number" value="@(med?.WeightKg?.ToString("0.#", CultureInfo.InvariantCulture))" />
+                                </div>
+                                <div class="wf-field wf-col-4">
+                                    <label for="wf-bmi-display">مؤشر كتلة الجسم (BMI)</label>
+                                    <output aria-live="polite" class="wf-medical-readout" id="wf-bmi-display">@bmiDisplay</output>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="wf-panel wf-medical-section">
+                            <div class="wf-panel-head"><div><span class="wf-section-kicker">02 · المؤشرات الحيوية</span><h3>القياسات الصحية والمتابعة</h3></div><i data-lucide="heart-pulse"></i></div>
+                            <div class="wf-screen-grid">
+                                <div class="wf-field wf-col-4"><label for="wf-bp-systolic">ضغط الدم الانقباضي (mmHg)</label><input id="wf-bp-systolic" max="300" min="30" name="bloodPressureSystolic" placeholder="120" step="1" type="number" value="@med?.BloodPressureSystolic" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-bp-diastolic">ضغط الدم الانبساطي (mmHg)</label><input id="wf-bp-diastolic" max="200" min="20" name="bloodPressureDiastolic" placeholder="80" step="1" type="number" value="@med?.BloodPressureDiastolic" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-heart-rate">معدل نبض القلب</label><input id="wf-heart-rate" max="300" min="1" name="heartRateBpm" placeholder="75" step="1" type="number" value="@med?.HeartRateBpm" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-temperature">درجة الحرارة (°C)</label><input id="wf-temperature" max="50" min="25" name="bodyTemperatureC" placeholder="37" step="0.1" type="number" value="@(med?.BodyTemperatureC?.ToString("0.0", CultureInfo.InvariantCulture))" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-oxygen">الأكسجين (SpO₂ %)</label><input id="wf-oxygen" max="100" min="1" name="oxygenSaturationPercent" placeholder="98" step="0.1" type="number" value="@(med?.OxygenSaturationPercent?.ToString("0.#", CultureInfo.InvariantCulture))" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-glucose">مستوى السكر (mg/dL)</label><input id="wf-glucose" max="2000" min="1" name="bloodGlucoseMgDl" placeholder="95" step="0.1" type="number" value="@(med?.BloodGlucoseMgDl?.ToString("0.#", CultureInfo.InvariantCulture))" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-measurement-date">تاريخ القياس</label><input id="wf-measurement-date" name="measurementDate" type="date" value="@med?.MeasurementDate" /></div>
+                            </div>
+                        </section>
+
+                        <div class="wf-screen-grid">
+                            <section class="wf-panel wf-col-6 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">03 · الحساسية</span><h3>الحساسية الدوائية والغذائية</h3></div><i data-lucide="shield-check"></i></div><div class="wf-field"><label for="wf-allergies">الحساسية المعروفة</label><textarea id="wf-allergies" name="allergies" placeholder="اكتبي أنواع الحساسية أو لا يوجد">@med?.Allergies</textarea></div></section>
+                            <section class="wf-panel wf-col-6 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">04 · التاريخ المرضي</span><h3>الأمراض المزمنة</h3></div><i data-lucide="heart-pulse"></i></div><div class="wf-field"><label for="wf-conditions">الحالات المرضية</label><textarea id="wf-conditions" name="chronicConditions" placeholder="اكتبي أي أمراض مزمنة">@med?.ChronicConditions</textarea></div></section>
+                            <section class="wf-panel wf-col-6 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">05 · العمليات</span><h3>العمليات السابقة</h3></div><i data-lucide="clipboard-list"></i></div><div class="wf-field"><label for="wf-surgeries">العمليات السابقة</label><textarea id="wf-surgeries" name="surgeries" placeholder="اسم العملية والتاريخ">@med?.Surgeries</textarea></div></section>
+                            <section class="wf-panel wf-col-6 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">06 · الأدوية</span><h3>الأدوية الحالية</h3></div><i data-lucide="pill"></i></div><div class="wf-field"><label for="wf-medications">الأدوية والجرعات</label><textarea id="wf-medications" name="medications" placeholder="اسم الدواء والجرعة">@med?.Medications</textarea></div></section>
+                            <section class="wf-panel wf-col-12 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">07 · للطوارئ</span><h3>جهة اتصال للطوارئ</h3></div><i data-lucide="phone-call"></i></div><div class="wf-screen-grid">
+                                <div class="wf-field wf-col-4"><label for="wf-emergency-name">اسم الشخص</label><input id="wf-emergency-name" name="emergencyName" placeholder="الاسم بالكامل" value="@med?.EmergencyName" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-emergency-relation">صلة القرابة</label><input id="wf-emergency-relation" name="emergencyRelationship" placeholder="مثال: الأب / الزوج" value="@med?.EmergencyRelationship" /></div>
+                                <div class="wf-field wf-col-4"><label for="wf-emergency-phone">رقم الهاتف</label><input id="wf-emergency-phone" inputmode="tel" name="emergencyPhone" placeholder="01xxxxxxxxx" type="tel" value="@med?.EmergencyPhone" /></div>
+                            </div></section>
+                            <section class="wf-panel wf-col-12 wf-medical-section"><div class="wf-panel-head"><div><span class="wf-section-kicker">08 · ملاحظات إضافية</span><h3>معلومات تحب أن يعرفها الطبيب</h3></div><i data-lucide="notebook-pen"></i></div><div class="wf-field"><label for="wf-medical-notes">ملاحظات طبية</label><textarea id="wf-medical-notes" name="notes" placeholder="أي معلومات إضافية...">@med?.Notes</textarea></div></section>
+                        </div>
+
+                        <div class="wf-medical-savebar">
+                            <div><strong>آخر تحديث</strong><small>@(med != null ? med.UpdatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm") : "لم يتم حفظ الملف بعد")</small></div>
+                            <button class="wf-btn" type="submit"><i data-lucide="save"></i> حفظ الملف الطبي</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ==================== تبويب 5: روشتاتي الطبية ==================== -->
+                <div data-tab-panel="prescriptions" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">روشتاتي الطبية (@prescriptions.Count)</h1>
+                            <p class="page-subtitle">الوصفات الطبية الصادرة من الأطباء المرتبطين بمواعيدك.</p>
+                        </div>
+                        <a class="btn btn-primary" asp-controller="Patient" asp-action="nearest_pharmacy" asp-fragment="prescription-order"><i data-lucide="pill"></i> إرسال روشتة للصيدلية</a>
+                    </div>
+
+                    <section class="section" id="prescriptions">
+                        <div class="card">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">الطبيب</th>
+                                            <th scope="col">تفاصيل الروشتة</th>
+                                            <th scope="col">الحالة</th>
+                                            <th scope="col">تاريخ الإصدار</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (prescriptions.Count == 0)
+                                        {
+                                            <tr><td colspan="4">لا توجد روشتات صادرة حتى الآن.</td></tr>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var rx in prescriptions)
+                                            {
+                                                <tr>
+                                                    <td class="person-cell">@rx.DoctorName</td>
+                                                    <td>@rx.Details</td>
+                                                    <td><span class="badge badge-success">@rx.Status</span></td>
+                                                    <td>@rx.CreatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 6: الإعدادات (محفوظة في SQL Server) ==================== -->
+                <div data-tab-panel="settings" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">إعدادات الحساب</h1>
+                            <p class="page-subtitle">حدّثي بياناتك الشخصية ووسائل التواصل وتفضيلات الإشعارات المحفوظة في قاعدة البيانات.</p>
+                        </div>
+                    </div>
+
+                    <form asp-controller="Patient" asp-action="UpdateAccountSettings" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="wf-screen-grid">
+                            <section class="wf-panel wf-col-8">
+                                <div class="wf-panel-head"><div><span class="wf-section-kicker">البيانات الشخصية</span><h3>معلومات الحساب</h3></div><i data-lucide="user-round-cog"></i></div>
+                                <div class="wf-screen-grid">
+                                    <div class="wf-field wf-col-6"><label for="wf-p-name">الاسم بالكامل</label><input autocomplete="name" id="wf-p-name" name="fullName" required="" value="@(patientAccount?.FullName ?? patientDisplayName)" /></div>
+                                    <div class="wf-field wf-col-6"><label for="wf-p-phone">رقم الهاتف</label><input autocomplete="tel" id="wf-p-phone" inputmode="tel" name="phoneNumber" placeholder="01xxxxxxxxx" required="" type="tel" value="@patientAccount?.PhoneNumber" /></div>
+                                    <div class="wf-field wf-col-6"><label for="wf-p-email">البريد الإلكتروني</label><input autocomplete="email" id="wf-p-email" name="email" placeholder="name@example.com" required="" type="email" value="@patientAccount?.Email" /></div>
+                                    <div class="wf-field wf-col-6"><label for="wf-p-dob">تاريخ الميلاد</label><input id="wf-p-dob" name="dateOfBirth" type="date" value="@patientAccount?.DateOfBirth" /></div>
+                                    <div class="wf-field wf-col-6">
+                                        <label for="wf-p-gender">النوع</label>
+                                        <select id="wf-p-gender" name="gender">
+                                            <option value="">اختر</option>
+                                            <option selected="@(patientAccount?.Gender == "ذكر")" value="ذكر">ذكر</option>
+                                            <option selected="@(patientAccount?.Gender == "أنثى")" value="أنثى">أنثى</option>
+                                            <option selected="@(patientAccount?.Gender == "أفضل عدم التحديد")" value="أفضل عدم التحديد">أفضل عدم التحديد</option>
+                                        </select>
+                                    </div>
+                                    <div class="wf-field wf-col-6"><label for="wf-p-city">المحافظة / المدينة</label><input id="wf-p-city" name="city" placeholder="مثال: الجيزة" value="@patientAccount?.City" /></div>
+                                </div>
+                                <div class="wf-dialog-foot"><button class="wf-btn" type="submit"><i data-lucide="save"></i> حفظ التغييرات</button></div>
+                            </section>
+
+                            <aside class="wf-panel wf-col-4">
+                                <div class="wf-panel-head"><div><span class="wf-section-kicker">التنبيهات</span><h3>تفضيلات الإشعارات</h3></div><i data-lucide="bell-ring"></i></div>
+                                <label class="wf-setting-toggle"><span><strong>البريد الإلكتروني</strong><small>استلام التحديثات على بريدك</small></span><input checked="@(patientAccount?.EmailNotifications != false)" name="emailNotifications" type="checkbox" value="true" /></label>
+                                <label class="wf-setting-toggle"><span><strong>رسائل الهاتف</strong><small>تنبيهات المواعيد على الهاتف</small></span><input checked="@(patientAccount?.SmsNotifications == true)" name="smsNotifications" type="checkbox" value="true" /></label>
+                            </aside>
+                        </div>
+                    </form>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-inner">
+                    <p>شفاء / القاهرة والجيزة</p>
+                    <p>رعايتك الصحية في مكان واحد</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var h = document.getElementById('wf-height');
+            var w = document.getElementById('wf-weight');
+            var out = document.getElementById('wf-bmi-display');
+            if (!h || !w || !out) return;
+            function calcBmi() {
+                var hv = Number(h.value), wv = Number(w.value);
+                out.textContent = (hv > 0 && wv > 0) ? (wv / Math.pow(hv / 100, 2)).toFixed(1) : 'غير مسجل';
+            }
+            h.addEventListener('input', calcBmi);
+            w.addEventListener('input', calcBmi);
+        });
+    </script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/workflows.js" asp-append-version="true"></script>
+    <script src="~/js/chat-workflows.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js" asp-append-version="true"></script>
+    <script src="~/js/chat-call-service.js" asp-append-version="true"></script>
+</body>
+</html>

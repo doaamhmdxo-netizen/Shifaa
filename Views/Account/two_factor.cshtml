@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Two Factor";
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>التحقق بخطوتين | شفاء</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page">
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Navbar) ==================== -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+    <!-- ==================== نهاية الـ Navbar ==================== -->
+    <!-- ==================== محتوى الصفحة ==================== -->
+    <main class="auth-stage">
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <p class="eyebrow">حماية إضافية للحسابات المهنية والإدارية</p>
+                    <h1 class="auth-title">التحقق بخطوتين</h1>
+                    <p class="auth-subtitle">افتح تطبيق المصادقة وأدخل رمز التحقق لإكمال تسجيل الدخول.</p>
+                </div>
+                <!-- data-next-page: مؤقت للعرض (بنودّي للوحة الطبيب). في المرحلة ب الدور بيتحدد من السيرفر -->
+                <form action="#" class="auth-form" data-incomplete-message="أدخل الرمز كاملًا (٦ أرقام)" data-next-page="doctor-dashboard.html" method="post">
+                    <div class="form-group">
+                        <span class="form-label" id="OtpLabel">رمز التحقق</span>
+                        <div aria-labelledby="OtpLabel" class="otp-group" role="group">
+                            <label class="visually-hidden" for="Digit1">الرقم ١ من رمز التحقق</label>
+                            <input autocomplete="one-time-code" class="otp-input" id="Digit1" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit2">الرقم ٢ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit2" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit3">الرقم ٣ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit3" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit4">الرقم ٤ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit4" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit5">الرقم ٥ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit5" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                            <label class="visually-hidden" for="Digit6">الرقم ٦ من رمز التحقق</label>
+                            <input class="otp-input" id="Digit6" inputmode="numeric" maxlength="1" placeholder="–" required="" type="text" />
+                        </div>
+                        <input id="Code" name="Code" type="hidden" />
+                        <p class="form-hint">استخدم الرمز الحالي الظاهر في التطبيق قبل تجديده.</p>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">تحقق ومتابعة</button>
+                    <p class="auth-switch">
+                        <!-- forgot_password بقت في AccountController -->
+                        <a class="link" asp-controller="Account" asp-action="forgot_password">استخدام رمز استرداد بدلًا من ذلك</a>
+                    </p>
+                    <div class="info-box">
+                        <p class="info-box-title">دخول مرتبط بصلاحياتك</p>
+                        <p>بعد نجاح التحقق، ستُفتح المساحة المرتبطة بدورك المعتمد فقط. لا يمكن تغيير الدور من شاشة الدخول.</p>
+                    </div>
+                    <!-- Index فضلت في HomeController -->
+                    <p class="auth-note">تعذّر الوصول لتطبيق المصادقة؟ <a class="link" asp-controller="Home" asp-action="Index" asp-fragment="support">تواصل مع الدعم.</a></p>
+                    <p class="auth-switch">
+                        <!-- login بقت في AccountController -->
+                        <a class="link" asp-controller="Account" asp-action="login">العودة لتسجيل الدخول</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+    <!-- ==================== نهاية محتوى الصفحة ==================== -->
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Footer) ==================== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+    <!-- ==================== نهاية الـ Footer ==================== -->
+    <script src="~/js/otp.js"></script>
+    <script src="~/js/auth-language.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+</body>
+</html>

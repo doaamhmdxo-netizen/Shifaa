@@ -1,0 +1,247 @@
+@{
+    ViewData["Title"] = "Book Appointment";
+
+    // بيانات الدكتور جاية من الأكشن (الدكتور اللي المريض اختاره)
+    dynamic doctor = ViewBag.Doctor;
+    int doctorId = doctor.Id;
+    string doctorName = doctor.FullName;
+    string doctorSpecialty = doctor.Specialty;
+    var doctorInitial = (doctorName.Replace("د.", "").Trim() + "ش")[0].ToString();
+    var fee = ((decimal)doctor.ConsultationFee).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    // أيام الحجز المتاحة: 6 أيام بتبدأ من بكرة بتوقيت القاهرة (الـ Today جاي من الأكشن)
+    object todayObj = ViewBag.Today;
+    var today = todayObj is DateTime t ? t : DateTime.UtcNow.AddHours(2).Date;
+    var days = Enumerable.Range(1, 6).Select(n => today.AddDays(n)).ToList();
+
+    string[] dayNames = { "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت" };
+    string[] monthNames = { "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر" };
+
+    // بتحول الأرقام الإنجليزي لأرقام عربية للعرض
+    string Ar(string text) => string.Concat(text.Select(c => c >= '0' && c <= '9' ? (char)('٠' + (c - '0')) : c));
+    string Summary(DateTime d) => $"{dayNames[(int)d.DayOfWeek]}، {Ar(d.Day.ToString())} {monthNames[d.Month - 1]} {Ar(d.Year.ToString())}";
+
+    var firstDay = days.First();
+    var lastDay = days.Last();
+    var monthLabel = firstDay.Month == lastDay.Month
+        ? $"{monthNames[firstDay.Month - 1]} {Ar(firstDay.Year.ToString())}"
+        : $"{monthNames[firstDay.Month - 1]} - {monthNames[lastDay.Month - 1]} {Ar(lastDay.Year.ToString())}";
+    var bookedSlotsJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.BookedSlots as List<string> ?? new List<string>());
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>حجز موعد | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" />
+    <link href="~/css/page-booking.css" rel="stylesheet" />
+    <link href="~/css/online-services.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <!-- أكشنز المريض بقت في PatientController -->
+            <a class="sidebar-brand" asp-controller="Patient" asp-action="patient_dashboard">
+                <span class="sidebar-logo-icon"><i data-lucide="plus"></i></span>
+                <span class="sidebar-logo">شفاء</span>
+            </a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p>
+            <p class="sidebar-section-title">مساحة المريض</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard"><i data-lucide="house"></i><span>الرئيسية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="search"></i><span>ابحث عن طبيب</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="my-appointments"><i data-lucide="calendar"></i><span>مواعيدي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="chats"><i data-lucide="messages-square"></i><span>محادثاتي مع الأطباء</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="medical"><i data-lucide="file-text"></i><span>ملفي الطبي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="prescriptions"><i data-lucide="file-check-2"></i><span>روشتاتي الطبية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="nearest_pharmacy"><i data-lucide="map-pin"></i><span>أقرب صيدلية</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <i data-lucide="circle-help"></i>
+                    <p class="help-card-title">محتاج مساعدة؟</p>
+                    <p class="help-card-text">فريق شفاء معاك خطوة بخطوة</p>
+                </div>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="settings"><i data-lucide="sun"></i><span>الإعدادات</span></a>
+                <!-- logout بقت في AccountController -->
+                <a class="nav-item" asp-controller="Account" asp-action="logout"><i data-lucide="log-out"></i><span>تسجيل الخروج</span></a>
+            </div>
+        </aside>
+
+        <div class="dashboard-body">
+            <header class="topbar">
+                <button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <p class="topbar-location-title">القاهرة والجيزة</p>
+                        <p class="topbar-location-text">رعايتك الصحية في مكان واحد</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                    <button aria-label="الإشعارات" class="notification-btn" type="button"><i data-lucide="bell"></i></button>
+                    <div class="topbar-user">
+                        <p class="topbar-user-name">أهلًا، @ViewBag.UserName</p>
+                        <p class="topbar-user-role">حساب المريض</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">احجز وقت لصحتك</h1>
+                        <nav aria-label="مسار الصفحة">
+                            <ol class="breadcrumb">
+                                <li><a asp-controller="Patient" asp-action="find_doctor">ابحث عن طبيب</a></li>
+                                <!-- doctor_profile بقت في DoctorController -->
+                                <li><a asp-controller="Doctor" asp-action="doctor_profile" asp-route-id="@doctorId">@doctorName</a></li>
+                                <li aria-current="page">حجز موعد</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                @if (TempData["BookingError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">
+                        @TempData["BookingError"]
+                    </div>
+                }
+
+                @if (TempData["BookingSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">
+                        @TempData["BookingSuccess"]
+                    </div>
+                }
+
+                <ol class="card steps">
+                    <li class="step is-done"><span class="step-badge"><i data-lucide="check"></i></span>اختيار الطبيب</li>
+                    <li class="step is-current"><span class="step-badge">٠٢</span>الموعد وبيانات المريض</li>
+                    <li class="step"><span class="step-badge">٠٣</span>تأكيد الحجز</li>
+                </ol>
+
+                <!-- الفورم بيبعت لأكشن book_appointment في PatientController -->
+                <form asp-controller="Patient" asp-action="book_appointment" class="booking-layout" data-booked-slots="@bookedSlotsJson" method="post">
+                    @Html.AntiForgeryToken()
+                    <input name="DoctorId" type="hidden" value="@doctorId" />
+                    <input name="VisitType" type="hidden" value="استشارة أونلاين (فيديو)" />
+
+                    <div class="booking-main">
+                        <fieldset class="card booking-panel">
+                            <legend class="panel-title">اختار اليوم والوقت المناسب</legend>
+                            <p class="panel-subtitle">@monthLabel</p>
+                            <div class="day-grid">
+                                @for (var i = 0; i < days.Count; i++)
+                                {
+                                    var day = days[i];
+                                    var dayId = "Day" + day.ToString("yyyyMMdd");
+                                    <input checked="@(i == 0)" class="visually-hidden" data-summary="@Summary(day)" id="@dayId" name="AppointmentDate" type="radio" value="@day.ToString("yyyy-MM-dd")" />
+                                    <label class="slot day-slot" for="@dayId"><span>@dayNames[(int)day.DayOfWeek]</span><strong>@Ar(day.Day.ToString())</strong></label>
+                                }
+                            </div>
+                            <p class="booking-subtitle">المواعيد المتاحة</p>
+                            <div class="time-grid">
+                                <input class="visually-hidden" data-summary="٤:٠٠ مساءً · بتوقيت القاهرة" id="Time1600" name="AppointmentTime" type="radio" value="16:00" />
+                                <label class="slot" for="Time1600">٤:٠٠ م</label>
+                                <input class="visually-hidden" data-summary="٤:٣٠ مساءً · بتوقيت القاهرة" id="Time1630" name="AppointmentTime" type="radio" value="16:30" />
+                                <label class="slot" for="Time1630">٤:٣٠ م</label>
+                                <input class="visually-hidden" data-summary="٥:٠٠ مساءً · بتوقيت القاهرة" id="Time1700" name="AppointmentTime" type="radio" value="17:00" />
+                                <label class="slot" for="Time1700">٥:٠٠ م</label>
+                                <input checked="" class="visually-hidden" data-summary="٥:٣٠ مساءً · بتوقيت القاهرة" id="Time1730" name="AppointmentTime" type="radio" value="17:30" />
+                                <label class="slot" for="Time1730">٥:٣٠ م</label>
+                                <input class="visually-hidden" data-summary="٦:٠٠ مساءً · بتوقيت القاهرة" id="Time1800" name="AppointmentTime" type="radio" value="18:00" />
+                                <label class="slot" for="Time1800">٦:٠٠ م</label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="card booking-panel">
+                            <legend class="panel-title">بيانات المريض</legend>
+                            <div class="choice-row">
+                                <input checked="" class="visually-hidden" id="ForSelf" name="BookingFor" type="radio" value="Self" />
+                                <label class="choice" for="ForSelf">الحجز لنفسي</label>
+                                <input class="visually-hidden" id="ForOther" name="BookingFor" type="radio" value="Other" />
+                                <label class="choice" for="ForOther">الحجز لشخص آخر</label>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="PatientName">اسم المريض</label>
+                                    <input autocomplete="name" class="form-input" id="PatientName" name="PatientName" required="" type="text" value="@ViewBag.UserName" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="PhoneNumber">رقم الموبايل</label>
+                                    <input autocomplete="tel" class="form-input" id="PhoneNumber" inputmode="tel" name="PhoneNumber" required="" type="tel" placeholder="01XXXXXXXXX" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="Notes">ملاحظات للطبيب (اختياري)</label>
+                                <textarea class="form-textarea" id="Notes" name="Notes" rows="3"></textarea>
+                            </div>
+                        </fieldset>
+
+                        <div class="booking-actions">
+                            <button class="btn btn-primary" type="submit">تأكيد الحجز <i data-lucide="arrow-left"></i></button>
+                            <p class="booking-consent">بالتأكيد، أنت توافق على سياسة الحجز والإلغاء.</p>
+                        </div>
+                    </div>
+
+                    <aside class="card summary-card">
+                        <div class="summary-doctor">
+                            <div>
+                                <h2 class="summary-doctor-name">@doctorName</h2>
+                                <p class="summary-doctor-specialty">@doctorSpecialty</p>
+                            </div>
+                            <span aria-hidden="true" class="summary-doctor-photo" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e2eceb;color:#14565a;font-weight:800;font-size:1.5rem;">@doctorInitial</span>
+                        </div>
+                        <h3 class="summary-title">ملخص موعدك</h3>
+                        <dl class="summary-list">
+                            <div><dt>مكان الاستشارة</dt><dd>استشارة أونلاين عبر شِفاء</dd></div>
+                            <div><dt>التاريخ</dt><dd id="SummaryDate">@Summary(days[0])</dd></div>
+                            <div><dt>الوقت</dt><dd id="SummaryTime">٥:٣٠ مساءً · بتوقيت القاهرة</dd></div>
+                            <div><dt>نوع الزيارة</dt><dd>استشارة أونلاين (فيديو)</dd></div>
+                        </dl>
+                        <div class="summary-total">
+                            <span>إجمالي الكشف</span>
+                            <strong>@Ar(fee) ج.م</strong>
+                        </div>
+                        <section class="payment-info-card" id="payment-info">
+                            <div class="payment-info-heading"><i data-lucide="shield-check"></i><strong>الدفع الإلكتروني عبر Paymob</strong></div>
+                            <p>وسائل الدفع المخطط دعمها: Visa وMastercard والمحافظ الإلكترونية المتاحة في حساب التاجر.</p>
+                            <small>تنبيه: الدفع الفعلي غير مفعّل في هذه النسخة؛ يلزم ربط Backend والتحقق من إشعار Paymob قبل تأكيد الحجز.</small>
+                        </section>
+                        <p class="summary-note">تأكيد الموعد النهائي يتم بعد نجاح الدفع الإلكتروني والتحقق منه من الخادم.</p>
+                    </aside>
+                </form>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-inner">
+                    <p>شفاء / القاهرة والجيزة</p>
+                    <p>نموذج واجهة · الأسماء والأرقام والمواقع بيانات توضيحية</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/dashboard.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/book-appointment.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js"></script>
+    <script src="~/js/auth-language.js"></script>
+</body>
+</html>

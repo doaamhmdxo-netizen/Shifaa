@@ -1,0 +1,110 @@
+@model SHIFAA.Models.LoginInputModel
+@{
+    ViewData["Title"] = "login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>تسجيل الدخول | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page">
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-stage">
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1 class="auth-title">أهلًا بيك من جديد</h1>
+                    <p class="auth-subtitle">سجّل دخولك وتابع رعايتك من مكان واحد.</p>
+                </div>
+
+                @if (TempData["LoginError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">
+                        @TempData["LoginError"]
+                    </div>
+                }
+
+                <!-- الفورم بيبعت لأكشن login في AccountController -->
+                <form asp-controller="Account" asp-action="login" class="auth-form" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label class="form-label" for="Identifier">البريد الإلكتروني أو رقم الموبايل</label>
+                        <input autocomplete="username" class="form-input" id="Identifier" name="Identifier" placeholder="name@example.com أو 01XXXXXXXXX" required="" type="text" value="@(Model?.Identifier ?? Model?.Email)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="Password">كلمة المرور</label>
+                        <div class="password-field">
+                            <input autocomplete="current-password" class="form-input" id="Password" name="Password" placeholder="••••••••••••" required="" type="password" />
+                            <button aria-controls="Password" class="toggle-password" data-hide-text="إخفاء" data-show-text="إظهار" type="button">إظهار</button>
+                        </div>
+                    </div>
+
+                    <a class="link auth-forgot" asp-controller="Account" asp-action="forgot_password">نسيت كلمة المرور؟</a>
+                    <button class="btn btn-primary btn-block" type="submit">تسجيل الدخول</button>
+
+                    <div class="info-box">
+                        بعد التحقق من هويتك، نوجّهك تلقائيًا إلى مساحة المريض أو الطبيب أو المسؤول حسب صلاحيات حسابك.
+                    </div>
+
+                    <p class="auth-switch">
+                        لسه معندكش حساب؟ <a class="link" asp-controller="Account" asp-action="register">إنشاء حساب جديد</a>
+                    </p>
+                    <p class="auth-note">على جهاز مشترك؟ سجّل خروجك بعد الانتهاء لحماية بياناتك.</p>
+                </form>
+            </div>
+        </section>
+
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+
+    <script src="~/js/password-toggle.js"></script>
+    <script src="~/js/login.js"></script>
+    <script src="~/js/auth-language.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+</body>
+</html>

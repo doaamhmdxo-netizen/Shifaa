@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Terms Page";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>الشروط والأحكام | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="~/css/main-style.css" rel="stylesheet">
+    <link href="~/css/responsive.css" rel="stylesheet">
+    <link href="~/css/language-ui.css" rel="stylesheet">
+    <style>
+        .policy-wrap {
+            width: min(900px,calc(100% - 32px));
+            margin: 64px auto;
+            padding: clamp(24px,5vw,48px);
+            background: #fff;
+            border: 1px solid #e2eceb;
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(20,60,60,.08);
+            line-height: 2
+        }
+
+            .policy-wrap h1 {
+                color: #14565a
+            }
+
+            .policy-wrap h2 {
+                margin-top: 28px;
+                color: #176d70;
+                font-size: 1.2rem
+            }
+
+        .policy-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px
+        }</style>
+    </head>
+    <body>
+        <main class="policy-wrap"><a asp-controller="Home" asp-action="Index" class="sidebar-brand">شفاء</a><h1>الشروط والأحكام</h1><p>تحدد هذه الصفحة الإطار العام لاستخدام النسخة التجريبية من منصة Shifaa.</p><h2>طبيعة الخدمة</h2><p>Shifaa في هذه النسخة نموذج تجريبي لعرض الحجز والاستشارات والروشتات وطلبات الصيدليات.</p><h2>الحسابات والبيانات</h2><p>يلتزم المستخدم بتقديم بيانات صحيحة وعدم استخدام حساب شخص آخر. لا تُدخل بيانات طبية حقيقية في النسخة التجريبية.</p><h2>الدفع الإلكتروني</h2><p>ظهور وسائل الدفع أو شعار Paymob لا يعني أن التحصيل الإلكتروني مفعّل. لا تتم أي معاملة مالية حقيقية قبل إتمام الربط والتحقق من مزود الدفع.</p><h2>المسؤولية الطبية</h2><p>المحتوى التجريبي لا يمثل تشخيصًا أو بديلًا عن استشارة مقدم رعاية صحية مرخص.</p><p class="policy-note">هذه صفحة توضيحية لمشروع تخرج تجريبي. يجب مراجعة النصوص قانونيًا واعتمادها قبل إطلاق خدمة حقيقية أو جمع بيانات مستخدمين.</p><div class="policy-actions"><a class="btn btn-primary" asp-controller="Home" asp-action="Index">العودة للرئيسية</a><a class="btn btn-soft" asp-controller="Home" asp-action="Index" asp-fragment="support">تواصل مع شفاء</a></div></main>
+        <script src="~/js/auth-language.js"></script>
+    </body>
+</html>

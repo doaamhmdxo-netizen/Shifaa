@@ -1,0 +1,271 @@
+@model NearestPharmacyViewModel
+@{
+    ViewData["Title"] = "Nearest Pharmacy";
+    var userName = Model.UserName;
+    var userPhone = Model.UserPhone;
+    var isLoggedInPatient = Model.IsLoggedInPatient;
+    var pharmacyOrders = Model.PharmacyOrders;
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>أقرب صيدلية | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" />
+    <link href="~/css/page-pharmacy.css" rel="stylesheet" />
+    <link href="~/css/online-services.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="dashboard">
+        <!-- ==================== جزء مشترك هيروح الـ Layout (Sidebar المريض) ==================== -->
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar-brand" asp-controller="Patient" asp-action="patient_dashboard">
+                <span class="sidebar-logo-icon"><i data-lucide="plus"></i></span>
+                <span class="sidebar-logo">شفاء</span>
+            </a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p>
+            <p class="sidebar-section-title">مساحة المريض</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard"><i data-lucide="house"></i><span>الرئيسية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="search"></i><span>ابحث عن طبيب</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="my-appointments"><i data-lucide="calendar"></i><span>مواعيدي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="chats"><i data-lucide="messages-square"></i><span>محادثاتي مع الأطباء</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="medical"><i data-lucide="file-text"></i><span>ملفي الطبي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="prescriptions"><i data-lucide="file-check-2"></i><span>روشتاتي الطبية</span></a>
+                <a aria-current="page" class="nav-item active" asp-controller="Patient" asp-action="nearest_pharmacy"><i data-lucide="map-pin"></i><span>أقرب صيدلية</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <i data-lucide="circle-help"></i>
+                    <p class="help-card-title">محتاج مساعدة؟</p>
+                    <p class="help-card-text">فريق شفاء معاك خطوة بخطوة</p>
+                </div>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="settings"><i data-lucide="sun"></i><span>الإعدادات</span></a>
+                <a class="nav-item" asp-controller="Account" asp-action="logout"><i data-lucide="log-out"></i><span>تسجيل الخروج</span></a>
+            </div>
+        </aside>
+        <!-- ==================== نهاية الـ Sidebar ==================== -->
+        <div class="dashboard-body">
+            <!-- ==================== جزء مشترك هيروح الـ Layout (Topbar) ==================== -->
+            <header class="topbar">
+                <button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <p class="topbar-location-title">القاهرة والجيزة</p>
+                        <p class="topbar-location-text">رعايتك الصحية في مكان واحد</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                    <button aria-label="الإشعارات" class="notification-btn" type="button"><i data-lucide="bell"></i></button>
+                    <div class="topbar-user">
+                        <p class="topbar-user-name">أهلًا، @(string.IsNullOrWhiteSpace(userName) ? "زائر" : userName)</p>
+                        <p class="topbar-user-role">@(string.IsNullOrWhiteSpace(userName) ? "تصفح الصيدليات" : "حساب المريض")</p>
+
+                    </div>
+                </div>
+            </header>
+            <!-- ==================== نهاية الـ Topbar ==================== -->
+            <!-- ==================== محتوى الصفحة ==================== -->
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">دواءك أقرب مما تتخيل</h1>
+                        <p class="page-subtitle">صيدليات قريبة منك في القاهرة والجيزة، في الوقت اللي تحتاجها.</p>
+                    </div>
+                </div>
+                <form asp-controller="Patient" asp-action="nearest_pharmacy" method="get">
+                    <!-- اختيار المنطقة وزرار الموقع -->
+                    <div class="card location-bar">
+                        <label class="visually-hidden" for="Area">المنطقة</label>
+                        <select class="form-input" id="Area" name="Area">
+                            <option value="Dokki">الدقي، الجيزة</option>
+                            <option value="Mohandessin">المهندسين، الجيزة</option>
+                            <option value="Zamalek">الزمالك، القاهرة</option>
+                        </select>
+                        <button class="btn btn-primary" type="button"><i data-lucide="locate-fixed"></i> استخدم موقعي</button>
+                    </div>
+                    <!-- الفلاتر السريعة: checkbox مخفي + شكل زرار (chip) -->
+                    <div class="filter-row">
+                        <div class="chip-list">
+                            <input checked="" class="visually-hidden" id="OpenNow" name="OpenNow" type="checkbox" value="true" />
+                            <label class="chip" for="OpenNow">مفتوح الآن</label>
+                            <input class="visually-hidden" id="Open24Hours" name="Open24Hours" type="checkbox" value="true" />
+                            <label class="chip" for="Open24Hours">٢٤ ساعة</label>
+                            <input class="visually-hidden" id="UnderOneKm" name="UnderOneKm" type="checkbox" value="true" />
+                            <label class="chip" for="UnderOneKm">أقل من ١ كم</label>
+                        </div>
+                        <p class="filter-count">٣ صيدليات قريبة · الترتيب حسب المسافة</p>
+                    </div>
+                </form>
+                <div class="pharmacy-layout">
+                    <!-- قايمة الصيدليات (يمين في العربي) -->
+                    <section aria-label="الصيدليات القريبة" class="pharmacy-list">
+                        <article class="card pharmacy-card is-selected">
+                            <div class="pharmacy-card-top">
+                                <div>
+                                    <h2 class="pharmacy-name">صيدلية السلام</h2>
+                                    <p class="pharmacy-address">شارع التحرير، الدقي، الجيزة</p>
+                                </div>
+                                <span class="pharmacy-icon"><i data-lucide="plus"></i></span>
+                            </div>
+                            <p class="pharmacy-status"><span class="status-dot"></span>مفتوحة حتى ٢ صباحًا</p>
+                            <p class="pharmacy-distance">٣٥٠ م · ٥ دقائق مشيًا</p>
+                            <div class="pharmacy-actions">
+                                <a target="_blank" rel="noopener noreferrer" class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=شارع+التحرير،+الدقي،+الجيزة"><i data-lucide="navigation"></i> الاتجاهات</a>
+                                <button type="button" data-action="pharmacy-contact" class="btn btn-soft">اتصل بالصيدلية</button>
+                            </div>
+                        </article>
+                        <article class="card pharmacy-card">
+                            <div class="pharmacy-card-top">
+                                <div>
+                                    <h2 class="pharmacy-name">صيدلية النيل</h2>
+                                    <p class="pharmacy-address">شارع مصدق، الدقي، الجيزة</p>
+                                </div>
+                                <span class="pharmacy-icon"><i data-lucide="plus"></i></span>
+                            </div>
+                            <p class="pharmacy-status"><span class="status-dot"></span>مفتوحة ٢٤ ساعة</p>
+                            <p class="pharmacy-distance">٧٠٠ م · ٩ دقائق مشيًا</p>
+                            <div class="pharmacy-actions">
+                                <a target="_blank" rel="noopener noreferrer" class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=شارع+مصدق،+الدقي،+الجيزة"><i data-lucide="navigation"></i> الاتجاهات</a>
+                                <button type="button" data-action="pharmacy-contact" class="btn btn-soft">اتصل بالصيدلية</button>
+                            </div>
+                        </article>
+                        <article class="card pharmacy-card">
+                            <div class="pharmacy-card-top">
+                                <div>
+                                    <h2 class="pharmacy-name">صيدلية الحياة</h2>
+                                    <p class="pharmacy-address">شارع محيي الدين، الجيزة</p>
+                                </div>
+                                <span class="pharmacy-icon"><i data-lucide="plus"></i></span>
+                            </div>
+                            <p class="pharmacy-status"><span class="status-dot"></span>مفتوحة حتى ١ صباحًا</p>
+                            <p class="pharmacy-distance">٩٠٠ م · ١٢ دقيقة مشيًا</p>
+                            <div class="pharmacy-actions">
+                                <a target="_blank" rel="noopener noreferrer" class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=شارع+محيي+الدين،+الجيزة"><i data-lucide="navigation"></i> الاتجاهات</a>
+                                <button type="button" data-action="pharmacy-contact" class="btn btn-soft">اتصل بالصيدلية</button>
+                            </div>
+                        </article>
+                    </section>
+                    <!-- الخريطة (شمال في العربي): خريطة OpenStreetMap مدمجة، والمواقع توضيحية -->
+                    <div class="map-card">
+                        <iframe class="map-frame" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=31.190%2C30.030%2C31.230%2C30.060&amp;layer=mapnik&amp;marker=30.0386%2C31.2108" title="خريطة الصيدليات القريبة"></iframe>
+                        <p class="map-note">خريطة ومسافات توضيحية للتصميم وليست بيانات ملاحة مباشرة.</p>
+                    </div>
+                </div>
+                <section class="card prescription-order-panel" id="prescription-order">
+                    <div class="panel-title-row"><div><span class="online-eyebrow">خدمة الصيدليات أونلاين</span><h2 class="panel-title">أرسل روشتتك إلى الصيدلية</h2><p class="panel-subtitle">اختر الصيدلية وأرفق صورة الروشتة. ستراجع الصيدلية التوافر والسعر قبل إتمام الدفع.</p></div><span class="prescription-panel-icon"><i data-lucide="file-up"></i></span></div>
+                    @if (TempData["PharmacyError"] != null)
+                    {
+                        <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">@TempData["PharmacyError"]</div>
+                    }
+                    @if (TempData["PharmacySuccess"] != null)
+                    {
+                        <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["PharmacySuccess"]</div>
+                    }
+                    @if (!isLoggedInPatient)
+                    {
+                        <div class="info-box" style="margin-bottom: 14px;">
+                            لإرسال روشتة ومتابعة حالة توصيلها، برجاء <a class="text-link" asp-controller="Account" asp-action="login">تسجيل الدخول كمريض</a> أولًا.
+                        </div>
+                    }
+                    <form id="pharmacy-prescription-form" class="prescription-order-form" asp-controller="Patient" asp-action="SubmitPharmacyOrder" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group"><label class="form-label" for="OrderPharmacy">اختار الصيدلية</label><select class="form-input" id="OrderPharmacy" name="pharmacyName" required><option value="">اختر صيدلية</option><option value="صيدلية السلام">صيدلية السلام - الدقي</option><option value="صيدلية النيل">صيدلية النيل - الدقي</option><option value="صيدلية الحياة">صيدلية الحياة - الجيزة</option></select></div>
+                        <div class="form-group"><label class="form-label" for="PrescriptionFile">صورة الروشتة</label><input class="form-input" id="PrescriptionFile" name="prescriptionFile" type="file" accept="image/*,.pdf" required /><small class="field-hint">الصيغ المقبولة: صور (PNG, JPG, WEBP) أو PDF بحد أقصى ٥ ميجابايت — يتم رفعها وحفظها بأمان على الخادم.</small></div>
+                        <div class="form-group"><label class="form-label" for="DeliveryAddress">عنوان التوصيل</label><input class="form-input" id="DeliveryAddress" name="deliveryAddress" type="text" autocomplete="street-address" placeholder="المنطقة والشارع ورقم المبنى" required /></div>
+                        <div class="form-group"><label class="form-label" for="DeliveryPhone">رقم للتواصل</label><input class="form-input" id="DeliveryPhone" name="deliveryPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="@userPhone" required /></div>
+                        <div class="form-group"><label class="form-label" for="OrderNotes">ملاحظات للصيدلية (اختياري)</label><textarea class="form-input" id="OrderNotes" name="notes" rows="3" placeholder="أي تفاصيل إضافية عن الطلب"></textarea></div>
+                        <div class="pharmacy-order-payment-note"><i data-lucide="credit-card"></i><span><strong>الدفع بعد مراجعة الصيدلية</strong><small>الصيدلية تؤكد توافر الأدوية والسعر أولًا، ثم يظهر للمريض طلب الدفع عبر Paymob بعد تفعيل الربط.</small></span></div>
+                        <button class="btn btn-primary" type="submit"><i data-lucide="send"></i> إرسال طلب الروشتة</button>
+                        <p class="field-hint" id="pharmacy-order-status" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                @if (isLoggedInPatient)
+                {
+                    <section class="card prescription-order-panel" id="orders-history" style="margin-top: 20px;">
+                        <div class="panel-title-row">
+                            <div>
+                                <h2 class="panel-title">سجل طلبات الصيدلية (@pharmacyOrders.Count)</h2>
+                                <p class="panel-subtitle">متابعة حالة الطلبات المرسلة والمرفقات المحفوظة في حسابك.</p>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">الصيدلية</th>
+                                        <th scope="col">العنوان والهاتف</th>
+                                        <th scope="col">ملف الروشتة</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">التاريخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (pharmacyOrders.Count == 0)
+                                    {
+                                        <tr><td colspan="5">لا توجد طلبات روشتات مرسلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var ord in pharmacyOrders)
+                                        {
+                                            var badgeCls = ord.Status switch
+                                            {
+                                                "تم التوصيل" or "تم التأكيد" => "badge-success",
+                                                "ملغى" => "badge-danger",
+                                                _ => "badge-warning"
+                                            };
+                                            <tr>
+                                                <td class="person-cell">@ord.PharmacyName</td>
+                                                <td>
+                                                    <div>@ord.DeliveryAddress</div>
+                                                    <small style="color: var(--text-muted);">@ord.DeliveryPhone</small>
+                                                </td>
+                                                <td>
+                                                    <a class="text-link" asp-controller="Patient" asp-action="DownloadPrescriptionFile" asp-route-id="@ord.Id" target="_blank">@(ord.PrescriptionFileName ?? "ملف الروشتة")</a>
+                                                </td>
+                                                <td><span class="badge @badgeCls">@ord.Status</span></td>
+                                                <td>@ord.CreatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                }
+                <p class="page-footnote">بيانات مواقع الصيدليات توضيحية في هذه النسخة، بينما يتم حفظ طلبات الروشتات ومرفقاتها فعليًا في قاعدة البيانات.</p>
+            </main>
+            <!-- ==================== نهاية محتوى الصفحة ==================== -->
+            <!-- ==================== جزء مشترك هيروح الـ Layout (Footer) ==================== -->
+            <footer class="footer">
+                <div class="footer-inner">
+                    <p>شفاء / القاهرة والجيزة</p>
+                    <p>نموذج واجهة · الأسماء والأرقام والمواقع بيانات توضيحية</p>
+                </div>
+            </footer>
+            <!-- ==================== نهاية الـ Footer ==================== -->
+        </div>
+    </div>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/dashboard.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+    <script src="~/js/pharmacy-interactions.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js"></script>
+</body>
+</html>

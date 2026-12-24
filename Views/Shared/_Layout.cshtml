@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#087780" name="theme-color" />
+    <meta content="شِفاء منصة صحية رقمية للاستشارات أونلاين والدفع الإلكتروني وإرسال الروشتات للصيدليات ومتابعة توصيل الأدوية." name="description" />
+    <title>@ViewData["Title"] - SHIFAA</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/page-home.css" rel="stylesheet" />
+    <link href="~/css/public-home.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/register-layout-fix.css" rel="stylesheet" />
+
+</head>
+<body>
+    <header class="public-header">
+        <div class="public-container header-inner">
+            <a aria-label="شِفاء - الصفحة الرئيسية" class="public-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">+</span><span>شِفاء</span>
+            </a>
+            <button aria-controls="public-nav" aria-expanded="false" aria-label="فتح القائمة" class="mobile-nav-toggle" type="button">☰</button>
+            <nav aria-label="القائمة الرئيسية" class="public-nav" id="public-nav">
+                <a href="#about">عن شِفاء</a>
+                <a href="#services">خدماتنا</a>
+                <a href="#how-it-works">كيف تعمل المنصة؟</a>
+                <a href="#support">الدعم والشكاوى</a>
+            </nav>
+            <div class="header-actions">
+                <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                <a class="header-login" asp-controller="Account" asp-action="login">تسجيل الدخول</a>
+                <a class="button button-primary button-small" asp-controller="Account" asp-action="register">إنشاء حساب</a>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+    <footer class="public-footer">
+        <div class="public-container footer-main">
+            <div class="footer-brand-block"><a class="public-brand footer-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">+</span><span>شِفاء</span></a><p>رعاية أقرب. حياة أفضل.</p></div>
+            <div class="footer-column"><h3>روابط سريعة</h3><a href="#about">عن شِفاء</a><a href="#services">خدماتنا</a><a asp-controller="Patient" asp-action="find_doctor">الأطباء</a><a href="#support">الدعم والشكاوى</a></div>
+            <div class="footer-column"><h3>الخدمات الإلكترونية</h3><a asp-controller="Patient" asp-action="book_appointment">حجز استشارة أونلاين</a><a asp-controller="Patient" asp-action="nearest_pharmacy">الصيدليات</a><a asp-controller="Patient" asp-action="nearest_pharmacy" asp-fragment="prescription-order">إرسال روشتة للصيدلية</a><a asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="medical">الملف الطبي</a></div>
+            <div class="footer-column"><h3>طرق الدفع</h3><p class="footer-payment-provider">بوابة الدفع المقترحة: <strong>Paymob</strong></p><div class="payment-method-list"><span>Visa</span><span>Mastercard</span><span>المحافظ الإلكترونية</span></div><small>تفعيل الدفع الفعلي يتطلب ربط بوابة الدفع بالخادم.</small></div>
+        </div>
+        <div class="public-container footer-bottom"><span>© شِفاء — منصة رعاية صحية رقمية</span><span>واجهة تعريفية للمنصة · وسائل الدفع قيد التكامل</span></div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

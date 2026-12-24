@@ -1,0 +1,93 @@
+﻿@{
+    ViewData["Title"] = "Reset Link Sent";
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>تم إرسال رابط الاستعادة | شفاء</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page">
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Navbar) ==================== -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+    <!-- ==================== نهاية الـ Navbar ==================== -->
+    <!-- ==================== محتوى الصفحة ==================== -->
+    <main class="auth-stage">
+        <!-- عمود الكارت -->
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <p class="eyebrow">راجع بريدك الإلكتروني</p>
+                    <h1 class="auth-title">تحقّق من صندوق الوارد</h1>
+                    <p class="auth-subtitle">إذا كان البريد الذي أدخلته مرتبطًا بحساب، فستصلك رسالة تحتوي على رابط استعادة كلمة المرور.</p>
+                </div>
+                <!-- auth-content: بدل auth-form لأن الصفحة دي مفيهاش فورم، بس بنفس المسافات -->
+                <div class="auth-content">
+                    <div class="info-box">
+                        <p class="info-box-title">ما الخطوة التالية؟</p>
+                        <p>افتح الرسالة واضغط على رابط الاستعادة. الرابط صالح لمدة ١٥ دقيقة ويُستخدم مرة واحدة فقط.</p>
+                    </div>
+                    <!-- زرار تجريبي للعرض فقط: بيمثّل الضغط على الرابط اللي هيوصل في الإيميل
+               هنمسحه في المرحلة ب لأن المستخدم بيفتح الرابط من الإيميل نفسه -->
+                    <!-- reset_password بقت في AccountController -->
+                    <a class="btn btn-primary btn-block" asp-controller="Account" asp-action="reset_password">محاكاة فتح رابط البريد · للعرض فقط</a>
+                    <p class="auth-note">لم تصلك الرسالة؟ راجع البريد غير المرغوب فيه وتأكد من صحة العنوان.</p>
+                    <!-- زرار إعادة الإرسال: بيبدأ disabled وفيه عدّاد (js/reset-link-sent.js)
+               data-wait-text و data-ready-text: النصوص في الـ HTML عشان الترجمة تبقى سهلة -->
+                    <button class="btn btn-soft btn-block" data-ready-text="إعادة إرسال الرابط" data-wait-text="إعادة الإرسال خلال" disabled="" id="resend-button" type="button">إعادة الإرسال خلال ٠٠:٥٩</button>
+                    <p class="auth-switch">
+                        <a class="link" asp-controller="Account" asp-action="forgot_password">تعديل البريد الإلكتروني</a>
+                    </p>
+                    <p class="auth-switch">
+                        <a class="link" asp-controller="Account" asp-action="login">العودة لتسجيل الدخول</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+        <!-- منطقة الصورة: الصورة بتتحط من الـ CSS -->
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+    <!-- ==================== نهاية محتوى الصفحة ==================== -->
+    <!-- ==================== جزء مشترك هيروح الـ Layout (Footer) ==================== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+    <!-- ==================== نهاية الـ Footer ==================== -->
+    <script src="~/js/reset-link-sent.js"></script>
+    <script src="~/js/auth-language.js"></script>
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,854 @@
+@model AdminOverviewViewModel
+@using SHIFAA.Data
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Admin Overview";
+    var adminDisplayName = Model.AdminDisplayName;
+    var totalUsers = Model.TotalUsers;
+    var totalAppointments = Model.TotalAppointments;
+    var totalPrescriptions = Model.TotalPrescriptions;
+    var supportMessages = Model.SupportMessages;
+    var doctors = Model.Doctors;
+    var patients = Model.Patients;
+    var appointments = Model.Appointments;
+    var moderationLogs = Model.ModerationLogs;
+    var reviews = Model.Reviews;
+    var prescriptions = Model.Prescriptions;
+    var pharmacyOrders = Model.PharmacyOrders;
+
+    var completedPct = Model.CompletedPct;
+    var upcomingPct = Model.UpcomingPct;
+    var cancelledPct = Model.CancelledPct;
+
+    var chartLabelsAr = JsonSerializer.Serialize(Model.ChartLabelsAr);
+    var chartLabelsEn = JsonSerializer.Serialize(Model.ChartLabelsEn);
+    var chartCounts = JsonSerializer.Serialize(Model.ChartCounts);
+
+    var adminInviteUrl = TempData["AdminInviteUrl"] as string;
+    string StatusBadgeClass(string status) => status switch
+    {
+        "تم التأكيد" or "مكتمل" or "تم الرد" or "نشط" or "تفعيل الحساب" => "badge-success",
+        "ملغى" or "مغلقة" or "محظور" or "حظر" => "badge-danger",
+        _ => "badge-warning"
+    };
+
+    var suspendedCount = doctors.Count(d => d.UserAccount?.AccountStatus == "موقوف مؤقتًا") + patients.Count(pt => pt.AccountStatus == "موقوف مؤقتًا");
+    var bannedCount = doctors.Count(d => d.UserAccount?.AccountStatus == "محظور") + patients.Count(pt => pt.AccountStatus == "محظور");
+    var warningLogsCount = moderationLogs.Count(m => m.ActionType == "تحذير");
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>نظرة عامة | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/page-admin.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/online-services.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/responsive.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/language-ui.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body data-role="admin">
+    <div id="admin-antiforgery-holder" hidden="">@Html.AntiForgeryToken()</div>
+
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar-brand" asp-controller="Admin" asp-action="admin_overview">
+                <span class="sidebar-logo-icon"><i data-lucide="plus"></i></span>
+                <span class="sidebar-logo">شفاء</span>
+            </a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p>
+            <p class="sidebar-section-title">إدارة المنصة</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a aria-current="page" class="nav-item active" asp-controller="Admin" asp-action="admin_overview"><i data-lucide="layout-grid"></i><span>نظرة عامة</span></a>
+                <a class="nav-item" href="#doctors"><i data-lucide="user-round"></i><span>إدارة الأطباء</span></a>
+                <a class="nav-item" href="#patients"><i data-lucide="users"></i><span>إدارة المرضى</span></a>
+                <a class="nav-item" href="#appointments"><i data-lucide="calendar"></i><span>المواعيد</span></a>
+                <a class="nav-item" href="#prescriptions"><i data-lucide="file-check-2"></i><span>الوصفات الطبية</span></a>
+                <a class="nav-item" href="#reviews"><i data-lucide="star"></i><span>التقييمات</span></a>
+                <a class="nav-item" href="#moderation"><i data-lucide="shield-alert"></i><span>إدارة المخالفات</span></a>
+                <a class="nav-item" href="#messages"><i data-lucide="inbox"></i><span>رسائل الدعم</span></a>
+                <a class="nav-item" href="#reports"><i data-lucide="file-text"></i><span>التقارير</span></a>
+                <a class="nav-item" href="#integrations"><i data-lucide="credit-card"></i><span>المدفوعات والصيدليات</span></a>
+                <a class="nav-item" href="#admin-invites"><i data-lucide="shield-plus"></i><span>دعوات الأدمن</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a class="nav-item" asp-controller="Account" asp-action="logout"><i data-lucide="log-out"></i><span>تسجيل الخروج</span></a>
+            </div>
+        </aside>
+
+        <div class="dashboard-body">
+            <header class="topbar">
+                <button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-location">
+                    <i data-lucide="map-pin"></i>
+                    <div>
+                        <p class="topbar-location-title">القاهرة والجيزة</p>
+                        <p class="topbar-location-text">رعايتك الصحية في مكان واحد</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                    <button aria-label="الإشعارات" class="notification-btn" type="button"><i data-lucide="bell"></i></button>
+                    <div class="topbar-user">
+                        <p class="topbar-user-name">@adminDisplayName</p>
+                        <p class="topbar-user-role">مسؤول النظام</p>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                @if (TempData["AdminError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">@TempData["AdminError"]</div>
+                }
+                @if (TempData["AdminSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["AdminSuccess"]</div>
+                }
+
+                <!-- ==================== تبويب 1: نظرة عامة ==================== -->
+                <div data-tab-panel="overview">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">صورة أوضح لرعاية أفضل</h1>
+                            <p class="page-subtitle">تابعي أداء شفاء، وخلّي كل تفاصيل المنصة والرقابة تحت السيطرة.</p>
+                        </div>
+                        <a class="btn btn-light" asp-controller="Admin" asp-action="ExportReport" asp-route-kind="appointments"><i data-lucide="download"></i> تصدير تقرير المواعيد</a>
+                    </div>
+
+                    <section aria-label="ملخص المنصة" class="kpi-grid">
+                        <article class="card kpi-card">
+                            <p class="kpi-label">إجمالي الحسابات</p>
+                            <p class="kpi-value">@totalUsers</p>
+                            <p class="kpi-note">مستخدم مسجّل في قاعدة البيانات</p>
+                        </article>
+                        <article class="card kpi-card">
+                            <p class="kpi-label">إجمالي المواعيد</p>
+                            <p class="kpi-value">@totalAppointments</p>
+                            <p class="kpi-note">حجز مسجّل على المنصة</p>
+                        </article>
+                        <article class="card kpi-card">
+                            <p class="kpi-label">حسابات موقوفة / محظورة</p>
+                            <p class="kpi-value">@(suspendedCount + bannedCount)</p>
+                            <p class="kpi-note">@bannedCount محظور · @suspendedCount موقوف مؤقتًا</p>
+                        </article>
+                        <article class="card kpi-card">
+                            <p class="kpi-label">رسائل الدعم</p>
+                            <p class="kpi-value">@supportMessages.Count</p>
+                            <p class="kpi-note">رسالة واردة في النظام</p>
+                        </article>
+                    </section>
+
+                    <section aria-label="مركز إدارة المنصة" class="admin-control-center">
+                        <div class="admin-control-intro">
+                            <span class="wf-eyebrow">مركز الإدارة</span>
+                            <h2>إدارة شفاء من مكان واحد</h2>
+                            <p>اختاري القسم المطلوب للانتقال إليه مباشرة بدون ازدحام في الصفحة.</p>
+                        </div>
+                        <div class="admin-quick-grid">
+                            <a class="admin-quick-link" href="#doctors"><i data-lucide="stethoscope"></i><span><strong>إدارة الأطباء (@doctors.Count)</strong><small>الحسابات والإجراءات الرقابية</small></span></a>
+                            <a class="admin-quick-link" href="#patients"><i data-lucide="users"></i><span><strong>إدارة المرضى (@patients.Count)</strong><small>الحسابات والإجراءات الرقابية</small></span></a>
+                            <a class="admin-quick-link" href="#appointments"><i data-lucide="calendar-check"></i><span><strong>المواعيد (@appointments.Count)</strong><small>متابعة وإدارة الحجوزات</small></span></a>
+                            <a class="admin-quick-link" href="#prescriptions"><i data-lucide="file-check-2"></i><span><strong>الوصفات الطبية (@prescriptions.Count)</strong><small>كل الروشتات الصادرة</small></span></a>
+                            <a class="admin-quick-link" href="#reviews"><i data-lucide="star"></i><span><strong>التقييمات (@reviews.Count)</strong><small>تقييمات المرضى للأطباء</small></span></a>
+                            <a class="admin-quick-link" href="#moderation"><i data-lucide="shield-alert"></i><span><strong>إدارة المخالفات (@moderationLogs.Count)</strong><small>سجل الإنذارات والإيقاف والحظر</small></span></a>
+                            <a class="admin-quick-link" href="#messages"><i data-lucide="messages-square"></i><span><strong>رسائل الدعم (@supportMessages.Count)</strong><small>شكاوى واستفسارات المستخدمين</small></span></a>
+                            <a class="admin-quick-link" href="#admin-invites"><i data-lucide="shield-plus"></i><span><strong>دعوات الأدمن</strong><small>توليد روابط الدعوة</small></span></a>
+                        </div>
+                    </section>
+
+                    <section aria-live="polite" class="admin-inbox-strip">
+                        <div>
+                            <h3>صندوق رسائل الدعم</h3>
+                            <p>أحدث ما وصل من المستخدمين:</p>
+                            <div class="admin-inbox-preview" data-server-rendered="true" id="admin-inbox-preview">
+                                @if (supportMessages.Count == 0)
+                                {
+                                    <span>لا توجد رسائل دعم مسجّلة حتى الآن.</span>
+                                }
+                                else
+                                {
+                                    <span>أحدث رسالة من: <strong>@supportMessages.First().SenderName</strong> — @supportMessages.First().Message</span>
+                                }
+                            </div>
+                        </div>
+                        <a class="admin-inbox-count" href="#messages"><i data-lucide="inbox"></i><span id="admin-new-message-count">@supportMessages.Count رسالة</span></a>
+                    </section>
+
+                    <div class="charts-row">
+                        <section class="card chart-panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">نمو المواعيد (من قاعدة البيانات)</h2>
+                                <div class="chart-controls">
+                                    <label class="visually-hidden" for="ChartPeriod">الفترة</label>
+                                    <select class="form-input form-input-compact" id="ChartPeriod" name="ChartPeriod">
+                                        <option value="6">آخر ٦ شهور</option>
+                                        <option value="3">آخر ٣ شهور</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas aria-label="رسم بياني لنمو المواعيد المسجلة" data-counts="@chartCounts" data-labels-ar="@chartLabelsAr" data-labels-en="@chartLabelsEn" id="appointments-chart" role="img"></canvas>
+                            </div>
+                        </section>
+                        <section class="card status-panel">
+                            <h2 class="panel-title">حالة المواعيد</h2>
+                            <p class="status-total">@totalAppointments</p>
+                            <p class="panel-subtitle">إجمالي المواعيد المسجّلة</p>
+                            <div class="status-bar" role="img" aria-label="نسب حالات المواعيد">
+                                <span class="status-bar-done" style="width:@completedPct%"></span>
+                                <span class="status-bar-upcoming" style="width:@upcomingPct%"></span>
+                                <span class="status-bar-cancelled" style="width:@cancelledPct%"></span>
+                            </div>
+                            <ul class="status-list">
+                                <li><span class="legend-dot legend-dot-done"></span><span>مكتملة</span><strong>@completedPct%</strong></li>
+                                <li><span class="legend-dot legend-dot-upcoming"></span><span>بانتظار التأكيد / مؤكدة</span><strong>@upcomingPct%</strong></li>
+                                <li><span class="legend-dot legend-dot-cancelled"></span><span>ملغاة</span><strong>@cancelledPct%</strong></li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- ==================== تبويب 2: إدارة الأطباء ==================== -->
+                <div data-tab-panel="doctors" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">إدارة الأطباء (@doctors.Count)</h1>
+                            <p class="page-subtitle">تحكمي في حسابات الأطباء: إرسال إنذار، إيقاف مؤقت، حظر مع كتابة السبب، أو إعادة التفعيل.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="doctors">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">الطبيب</th>
+                                        <th scope="col">التخصص والعيادة</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">الإنذارات والسبب</th>
+                                        <th scope="col">إجراءات الرقابة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (doctors.Count == 0)
+                                    {
+                                        <tr><td colspan="5">لا يوجد أطباء مسجلون حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var doc in doctors)
+                                        {
+                                            var acc = doc.UserAccount;
+                                            var accStatus = acc?.AccountStatus ?? "نشط";
+                                            var accName = acc?.FullName ?? "طبيب";
+                                            var warnCount = acc?.WarningCount ?? 0;
+                                            var docReviews = reviews.Where(r => r.DoctorProfileId == doc.Id).ToList();
+                                            var docAvg = docReviews.Count == 0 ? 0.0 : Math.Round(docReviews.Average(r => r.Rating), 1);
+                                            <tr>
+                                                <td class="person-cell">
+                                                    @accName
+                                                    <div style="font-size:0.75rem;color:#64748b;">@(acc?.Email ?? "") · ترخيص @doc.LicenseNumber</div>
+                                                </td>
+                                                <td>
+                                                    <strong>@doc.Specialty</strong>
+                                                    <div style="font-size:0.8rem;color:#64748b;">@doc.ClinicName · @doc.ConsultationFee.ToString("0.##") ج.م</div>
+                                                    <div style="font-size:0.78rem;color:#d97706;">@(docReviews.Count > 0 ? $"★ {docAvg:0.0} ({docReviews.Count} تقييم)" : "بدون تقييمات بعد")</div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge @StatusBadgeClass(accStatus)">@accStatus</span>
+                                                    @if (accStatus == "موقوف مؤقتًا" && acc?.SuspendedUntilUtc != null)
+                                                    {
+                                                        <div style="font-size:0.75rem;color:#b45309;margin-top:4px;">حتى @acc.SuspendedUntilUtc.Value.AddHours(2).ToString("yyyy-MM-dd")</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div>إنذارات: <strong>@warnCount</strong></div>
+                                                    @if (!string.IsNullOrWhiteSpace(acc?.ModerationReason))
+                                                    {
+                                                        <div style="font-size:0.8rem;color:#475569;">السبب: @acc.ModerationReason</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (acc != null)
+                                                    {
+                                                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                            <button class="btn btn-soft js-moderate-btn" data-action-type="تحذير" data-return-tab="doctors" data-target-id="@acc.Id" data-target-name="@accName" data-target-role="طبيب" style="padding:5px 10px;font-size:0.8rem;" type="button">إنذار</button>
+                                                            <button class="btn btn-soft js-moderate-btn" data-action-type="إيقاف مؤقت" data-return-tab="doctors" data-target-id="@acc.Id" data-target-name="@accName" data-target-role="طبيب" style="padding:5px 10px;font-size:0.8rem;color:#b45309;" type="button">إيقاف</button>
+                                                            @if (accStatus != "محظور")
+                                                            {
+                                                                <button class="btn btn-soft js-moderate-btn" data-action-type="حظر" data-return-tab="doctors" data-target-id="@acc.Id" data-target-name="@accName" data-target-role="طبيب" style="padding:5px 10px;font-size:0.8rem;color:#b91c1c;" type="button">حظر</button>
+                                                            }
+                                                            @if (accStatus != "نشط")
+                                                            {
+                                                                <button class="btn btn-primary js-moderate-btn" data-action-type="تفعيل الحساب" data-return-tab="doctors" data-target-id="@acc.Id" data-target-name="@accName" data-target-role="طبيب" style="padding:5px 10px;font-size:0.8rem;" type="button">تفعيل</button>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 3: إدارة المرضى ==================== -->
+                <div data-tab-panel="patients" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">إدارة المرضى (@patients.Count)</h1>
+                            <p class="page-subtitle">تحكمي في حسابات المرضى: إرسال إنذار، إيقاف مؤقت، حظر مع كتابة السبب، أو إعادة التفعيل.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="patients">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">المريض</th>
+                                        <th scope="col">التواصل</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">الإنذارات والسبب</th>
+                                        <th scope="col">إجراءات الرقابة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (patients.Count == 0)
+                                    {
+                                        <tr><td colspan="5">لا يوجد مرضى مسجلون حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var pt in patients)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">
+                                                    @pt.FullName
+                                                    <div style="font-size:0.75rem;color:#64748b;">مسجّل: @pt.CreatedAt.ToString("yyyy-MM-dd")</div>
+                                                </td>
+                                                <td>
+                                                    <div>@pt.Email</div>
+                                                    <div style="font-size:0.8rem;color:#64748b;">@pt.PhoneNumber</div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge @StatusBadgeClass(pt.AccountStatus)">@pt.AccountStatus</span>
+                                                    @if (pt.AccountStatus == "موقوف مؤقتًا" && pt.SuspendedUntilUtc != null)
+                                                    {
+                                                        <div style="font-size:0.75rem;color:#b45309;margin-top:4px;">حتى @pt.SuspendedUntilUtc.Value.AddHours(2).ToString("yyyy-MM-dd")</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div>إنذارات: <strong>@pt.WarningCount</strong></div>
+                                                    @if (!string.IsNullOrWhiteSpace(pt.ModerationReason))
+                                                    {
+                                                        <div style="font-size:0.8rem;color:#475569;">السبب: @pt.ModerationReason</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                        <button class="btn btn-soft js-moderate-btn" data-action-type="تحذير" data-return-tab="patients" data-target-id="@pt.Id" data-target-name="@pt.FullName" data-target-role="مريض" style="padding:5px 10px;font-size:0.8rem;" type="button">إنذار</button>
+                                                        <button class="btn btn-soft js-moderate-btn" data-action-type="إيقاف مؤقت" data-return-tab="patients" data-target-id="@pt.Id" data-target-name="@pt.FullName" data-target-role="مريض" style="padding:5px 10px;font-size:0.8rem;color:#b45309;" type="button">إيقاف</button>
+                                                        @if (pt.AccountStatus != "محظور")
+                                                        {
+                                                            <button class="btn btn-soft js-moderate-btn" data-action-type="حظر" data-return-tab="patients" data-target-id="@pt.Id" data-target-name="@pt.FullName" data-target-role="مريض" style="padding:5px 10px;font-size:0.8rem;color:#b91c1c;" type="button">حظر</button>
+                                                        }
+                                                        @if (pt.AccountStatus != "نشط")
+                                                        {
+                                                            <button class="btn btn-primary js-moderate-btn" data-action-type="تفعيل الحساب" data-return-tab="patients" data-target-id="@pt.Id" data-target-name="@pt.FullName" data-target-role="مريض" style="padding:5px 10px;font-size:0.8rem;" type="button">تفعيل</button>
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 4: المواعيد ==================== -->
+                <div data-tab-panel="appointments" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">سجل المواعيد (@appointments.Count)</h1>
+                            <p class="page-subtitle">جميع الحجوزات المسجلة بين المرضى والأطباء مع صلاحية الإلغاء الإداري.</p>
+                        </div>
+                        <a class="btn btn-soft" asp-controller="Admin" asp-action="ExportReport" asp-route-kind="appointments"><i data-lucide="download"></i> تصدير CSV</a>
+                    </div>
+                    <section class="card doctors-panel" id="appointments">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">المريض</th>
+                                        <th scope="col">الطبيب</th>
+                                        <th scope="col">الموعد</th>
+                                        <th scope="col">نوع الزيارة</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (appointments.Count == 0)
+                                    {
+                                        <tr><td colspan="6">لا توجد مواعيد مسجّلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var appt in appointments)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">@appt.PatientName</td>
+                                                <td>@appt.DoctorName</td>
+                                                <td>@appt.AppointmentTime</td>
+                                                <td>@appt.VisitType</td>
+                                                <td><span class="badge @StatusBadgeClass(appt.Status)">@appt.Status</span></td>
+                                                <td>
+                                                    @if (appt.Status != "مكتمل" && appt.Status != "ملغى")
+                                                    {
+                                                        <form asp-controller="Admin" asp-action="AdminCancelAppointment" method="post" style="display:inline;">
+                                                            @Html.AntiForgeryToken()
+                                                            <input name="appointmentId" type="hidden" value="@appt.Id" />
+                                                            <button class="btn btn-soft" style="padding:5px 10px;font-size:0.8rem;color:#b91c1c;" type="submit">إلغاء إداري</button>
+                                                        </form>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>—</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب: الوصفات الطبية ==================== -->
+                <div data-tab-panel="prescriptions" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">الوصفات الطبية (@prescriptions.Count)</h1>
+                            <p class="page-subtitle">جميع الوصفات الطبية الصادرة من الأطباء للمرضى على المنصة.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="prescriptions">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">المريض</th>
+                                        <th scope="col">الطبيب</th>
+                                        <th scope="col">التفاصيل</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">التاريخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (prescriptions.Count == 0)
+                                    {
+                                        <tr><td colspan="5">لا توجد وصفات طبية مسجلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var rx in prescriptions)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">@rx.PatientName</td>
+                                                <td>@rx.DoctorName</td>
+                                                <td>@rx.Details</td>
+                                                <td><span class="badge badge-success">@rx.Status</span></td>
+                                                <td>@rx.CreatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب: التقييمات والمراجعات ==================== -->
+                <div data-tab-panel="reviews" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">تقييمات المرضى للأطباء (@reviews.Count)</h1>
+                            <p class="page-subtitle">متابعة جميع التقييمات والتعليقات الظاهرة على صفحات الأطباء مع صلاحية الحذف عند المخالفة.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="reviews">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">الطبيب</th>
+                                        <th scope="col">المريض</th>
+                                        <th scope="col">التقييم</th>
+                                        <th scope="col">التعليق</th>
+                                        <th scope="col">التاريخ</th>
+                                        <th scope="col">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (reviews.Count == 0)
+                                    {
+                                        <tr><td colspan="6">لا توجد تقييمات مسجلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var rev in reviews)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">@rev.DoctorName</td>
+                                                <td>@rev.PatientName</td>
+                                                <td><span class="badge badge-warning">★ @rev.Rating / 5</span></td>
+                                                <td>@(string.IsNullOrWhiteSpace(rev.Comment) ? "—" : rev.Comment)</td>
+                                                <td>@rev.UpdatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>
+                                                    <form asp-controller="Admin" asp-action="DeleteReview" method="post" style="display:inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input name="reviewId" type="hidden" value="@rev.Id" />
+                                                        <button class="btn btn-soft" style="padding:5px 10px;font-size:0.8rem;color:#b91c1c;" type="submit">حذف التقييم</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 5: إدارة المخالفات والرقابة ==================== -->
+                <div data-tab-panel="moderation" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">إدارة المخالفات وسجل الرقابة</h1>
+                            <p class="page-subtitle">متابعة كل قرارات الإنذار والإيقاف المؤقت والحظر وإعادة التفعيل المسجلة في النظام.</p>
+                        </div>
+                    </div>
+
+                    <section class="kpi-grid" style="margin-bottom: 20px;">
+                        <article class="card kpi-card"><p class="kpi-label">إجمالي الإنذارات الصادرة</p><p class="kpi-value">@warningLogsCount</p></article>
+                        <article class="card kpi-card"><p class="kpi-label">موقوفون مؤقتًا حاليًا</p><p class="kpi-value">@suspendedCount</p></article>
+                        <article class="card kpi-card"><p class="kpi-label">محظورون حاليًا</p><p class="kpi-value">@bannedCount</p></article>
+                        <article class="card kpi-card"><p class="kpi-label">إجمالي قرارات الرقابة</p><p class="kpi-value">@moderationLogs.Count</p></article>
+                    </section>
+
+                    <section class="card doctors-panel" id="moderation">
+                        <div class="panel-header">
+                            <h2 class="panel-title">سجل القرارات الرقابية</h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">المستخدم</th>
+                                        <th scope="col">الإجراء</th>
+                                        <th scope="col">السبب</th>
+                                        <th scope="col">المدة / الانتهاء</th>
+                                        <th scope="col">المسؤول</th>
+                                        <th scope="col">التاريخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (moderationLogs.Count == 0)
+                                    {
+                                        <tr><td colspan="6">لا توجد قرارات رقابية مسجلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var log in moderationLogs)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">
+                                                    @log.TargetName
+                                                    <div style="font-size:0.75rem;color:#64748b;">@(log.TargetRole == "doctor" ? "طبيب" : "مريض")</div>
+                                                </td>
+                                                <td>
+                                                    <span class="badge @StatusBadgeClass(log.ActionType)">@log.ActionType</span>
+                                                    @if (log.ActionType == "تحذير")
+                                                    {
+                                                        <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">@(log.IsAcknowledged ? "تم الاطلاع" : "لم يُقرأ بعد")</div>
+                                                    }
+                                                </td>
+                                                <td>@log.Reason</td>
+                                                <td>
+                                                    @if (log.DurationDays.HasValue && log.ExpiresAtUtc.HasValue)
+                                                    {
+                                                        <span>@log.DurationDays يوم (حتى @log.ExpiresAtUtc.Value.AddHours(2).ToString("yyyy-MM-dd"))</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>—</span>
+                                                    }
+                                                </td>
+                                                <td>@log.AdminName</td>
+                                                <td>@log.CreatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 6: رسائل الدعم ==================== -->
+                <div data-tab-panel="messages" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">رسائل الدعم (@supportMessages.Count)</h1>
+                            <p class="page-subtitle">راجعي الرسائل الواردة وسجّلي الرد وتحديث الحالة مباشرة في قاعدة البيانات.</p>
+                        </div>
+                        <a class="btn btn-soft" asp-controller="Admin" asp-action="ExportReport" asp-route-kind="support"><i data-lucide="download"></i> تصدير CSV</a>
+                    </div>
+                    <section class="card doctors-panel" id="messages">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">المرسل</th>
+                                        <th scope="col">النوع والموضوع</th>
+                                        <th scope="col">الرسالة</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">التاريخ</th>
+                                        <th scope="col">الرد وتحديث الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (supportMessages.Count == 0)
+                                    {
+                                        <tr><td colspan="6">لا توجد رسائل دعم لعرضها.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var msg in supportMessages)
+                                        {
+                                            <tr>
+                                                <td class="person-cell">
+                                                    @msg.SenderName
+                                                    <div style="font-size:0.75rem;color:#64748b;">@msg.Role · @msg.Source</div>
+                                                </td>
+                                                <td>
+                                                    <strong>@msg.Kind</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(msg.Subject))
+                                                    {
+                                                        <div style="font-size:0.85rem;">@msg.Subject</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @msg.Message
+                                                    @if (!string.IsNullOrWhiteSpace(msg.Reply))
+                                                    {
+                                                        <div style="margin-top:6px;padding:6px 8px;background:#f0fdf4;border-radius:6px;font-size:0.85rem;">
+                                                            <strong>الرد:</strong> @msg.Reply
+                                                        </div>
+                                                    }
+                                                </td>
+                                                <td><span class="badge @StatusBadgeClass(msg.Status)">@msg.Status</span></td>
+                                                <td>@msg.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>
+                                                    <form asp-controller="Admin" asp-action="UpdateSupportMessage" method="post" style="display:grid;gap:6px;min-width:200px;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input name="messageId" type="hidden" value="@msg.Id" />
+                                                        <select class="form-input form-input-compact" name="status">
+                                                            <option selected="@(msg.Status == "جديدة")" value="جديدة">جديدة</option>
+                                                            <option selected="@(msg.Status == "قيد المراجعة")" value="قيد المراجعة">قيد المراجعة</option>
+                                                            <option selected="@(msg.Status == "تم الرد")" value="تم الرد">تم الرد</option>
+                                                            <option selected="@(msg.Status == "مغلقة")" value="مغلقة">مغلقة</option>
+                                                        </select>
+                                                        <input class="form-input form-input-compact" name="reply" placeholder="اكتبي الرد هنا..." type="text" value="@msg.Reply" />
+                                                        <button class="btn btn-primary" style="padding:5px 10px;font-size:0.8rem;" type="submit">حفظ</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 7: التقارير ==================== -->
+                <div data-tab-panel="reports" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">التقارير والتصدير</h1>
+                            <p class="page-subtitle">ملخص الأرقام الفعلية وتصدير التقارير بصيغة CSV.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="reports">
+                        <div class="kpi-grid" style="margin-bottom: 20px;">
+                            <article class="card kpi-card"><p class="kpi-label">الأطباء المسجلون</p><p class="kpi-value">@doctors.Count</p></article>
+                            <article class="card kpi-card"><p class="kpi-label">المرضى المسجلون</p><p class="kpi-value">@patients.Count</p></article>
+                            <article class="card kpi-card"><p class="kpi-label">مواعيد مكتملة</p><p class="kpi-value">@appointments.Count(x => x.Status == "مكتمل")</p></article>
+                            <article class="card kpi-card"><p class="kpi-label">الوصفات الطبية</p><p class="kpi-value">@totalPrescriptions</p></article>
+                        </div>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                            <a class="btn btn-primary" asp-controller="Admin" asp-action="ExportReport" asp-route-kind="appointments"><i data-lucide="download"></i> تصدير تقرير المواعيد (CSV)</a>
+                            <a class="btn btn-soft" asp-controller="Admin" asp-action="ExportReport" asp-route-kind="support"><i data-lucide="download"></i> تصدير رسائل الدعم (CSV)</a>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 8: المدفوعات والصيدليات ==================== -->
+                <div data-tab-panel="integrations" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">المدفوعات والصيدليات</h1>
+                            <p class="page-subtitle">حالة التكاملات الخارجية لبوابة الدفع الإلكتروني والصيدليات.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="integrations">
+                        <div class="info-box">
+                            <strong>طلبات الصيدليات والروشتات (@pharmacyOrders.Count):</strong> يمكنك متابعة الطلبات المرفوعة من المرضى وتحديث حالتها وتنزيل مرفق الروشتة أدناه. أما الربط المالي المباشر مع بوابة Paymob فيُفعَّل فور إدخال مفاتيح التاجر الحقيقية.
+                        </div>
+                        <div class="table-wrap" style="margin-top: 16px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">المريض</th>
+                                        <th scope="col">الصيدلية</th>
+                                        <th scope="col">العنوان والهاتف</th>
+                                        <th scope="col">ملف الروشتة</th>
+                                        <th scope="col">الحالة</th>
+                                        <th scope="col">تحديث الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (pharmacyOrders.Count == 0)
+                                    {
+                                        <tr><td colspan="7">لا توجد طلبات صيدليات مسجلة حتى الآن.</td></tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var ord in pharmacyOrders)
+                                        {
+                                            var ordBadge = ord.Status switch
+                                            {
+                                                "تم التوصيل" or "تم التأكيد" => "badge-success",
+                                                "ملغى" => "badge-danger",
+                                                _ => "badge-warning"
+                                            };
+                                            <tr>
+                                                <td>#@ord.Id</td>
+                                                <td class="person-cell">@ord.PatientName</td>
+                                                <td>@ord.PharmacyName</td>
+                                                <td>
+                                                    <div>@ord.DeliveryAddress</div>
+                                                    <small style="color: var(--text-muted);">@ord.DeliveryPhone</small>
+                                                </td>
+                                                <td>
+                                                    <a class="text-link" asp-controller="Patient" asp-action="DownloadPrescriptionFile" asp-route-id="@ord.Id" target="_blank">@(ord.PrescriptionFileName ?? "ملف الروشتة")</a>
+                                                </td>
+                                                <td><span class="badge @ordBadge">@ord.Status</span></td>
+                                                <td>
+                                                    <form asp-controller="Admin" asp-action="UpdatePharmacyOrderStatus" method="post" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input name="orderId" type="hidden" value="@ord.Id" />
+                                                        <select class="form-input" name="status" style="min-width:160px;padding:6px 8px;font-size:0.82rem;">
+                                                            <option value="بانتظار مراجعة الصيدلية" selected="@(ord.Status == "بانتظار مراجعة الصيدلية")">بانتظار مراجعة الصيدلية</option>
+                                                            <option value="قيد التجهيز" selected="@(ord.Status == "قيد التجهيز")">قيد التجهيز</option>
+                                                            <option value="تم التأكيد" selected="@(ord.Status == "تم التأكيد")">تم التأكيد</option>
+                                                            <option value="تم التوصيل" selected="@(ord.Status == "تم التوصيل")">تم التوصيل</option>
+                                                            <option value="ملغى" selected="@(ord.Status == "ملغى")">ملغى</option>
+                                                        </select>
+                                                        <button class="btn btn-primary" style="padding:6px 10px;font-size:0.8rem;" type="submit">حفظ</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================== تبويب 9: دعوات الأدمن ==================== -->
+                <div data-tab-panel="admin-invites" hidden="">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">دعوات مسؤولي الإدارة (الأدمن)</h1>
+                            <p class="page-subtitle">أنشئي رابط دعوة لمرة واحدة لإضافة مسؤول إدارة جديد إلى المنصة.</p>
+                        </div>
+                    </div>
+                    <section class="card doctors-panel" id="admin-invites">
+                        <form asp-controller="Admin" asp-action="CreateAdminInvite" method="post" class="auth-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end;">
+                            @Html.AntiForgeryToken()
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="InvitedEmail">البريد الإلكتروني المخصص (اختياري)</label>
+                                <input class="form-input" id="InvitedEmail" name="invitedEmail" placeholder="admin@example.com" type="email" />
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="ExpiresInHours">مدة الصلاحية (بالساعات)</label>
+                                <input class="form-input" id="ExpiresInHours" max="168" min="1" name="expiresInHours" type="number" value="48" />
+                            </div>
+
+                            <div>
+                                <button class="btn btn-primary btn-block" type="submit">توليد رابط دعوة أدمن</button>
+                            </div>
+                        </form>
+
+                        @if (!string.IsNullOrWhiteSpace(adminInviteUrl))
+                        {
+                            <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-top: 16px;">
+                                <div style="font-weight: 700; margin-bottom: 8px;">تم إنشاء رابط الدعوة بنجاح:</div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                    <input class="form-input" id="adminInviteUrlInput" readonly="" style="flex: 1; min-width: 240px;" type="text" value="@adminInviteUrl" />
+                                    <button class="btn btn-light" onclick="copyAdminInviteUrl()" type="button">نسخ الرابط</button>
+                                    <a class="btn btn-soft" href="@adminInviteUrl" target="_blank">فتح الرابط</a>
+                                </div>
+                            </div>
+                        }
+                    </section>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-inner">
+                    <p>شفاء / القاهرة والجيزة</p>
+                    <p>لوحة إدارة شفاء</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script>
+        function copyAdminInviteUrl() {
+            var el = document.getElementById("adminInviteUrlInput");
+            if (!(el instanceof HTMLInputElement)) return;
+            el.select();
+            navigator.clipboard?.writeText(el.value);
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/workflows.js" asp-append-version="true"></script>
+    <script src="~/js/admin-overview.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js" asp-append-version="true"></script>
+</body>
+</html>

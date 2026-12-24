@@ -1,0 +1,177 @@
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Home Page";
+    Layout = null;
+
+    // الزائر اللي مسجلش دخول: أي رابط خدمة بيوديه لإنشاء حساب الأول
+    // المستخدم المسجّل: الروابط بتشتغل عادي ويروح للصفحة المطلوبة
+    var loggedIn = Context.Session.GetInt32("UserId") != null;
+    var role = Context.Session.GetString("UserRole");
+
+    string Ctrl(string controller) => loggedIn ? controller : "Account";
+    string Act(string action) => loggedIn ? action : "register";
+    string? Frag(string fragment) => loggedIn ? fragment : null;
+
+    // زرار الدعم والمحادثات: للمسجّل بيروح للداشبورد حسب دوره
+    var (dashCtrl, dashAct) = role switch
+    {
+        "doctor" => ("Doctor", "doctor_dashboard"),
+        "admin" => ("Admin", "admin_overview"),
+        _ => ("Patient", "patient_dashboard")
+    };
+    var chatCtrl = loggedIn ? dashCtrl : "Account";
+    var chatAct = loggedIn ? dashAct : "register";
+}
+
+
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+
+
+    <title>شِفاء | رعايتك الصحية في مكان واحد</title>
+    <partial name="_AppHeadMeta" />
+    <script type="application/ld+json">
+        {
+          "@@context": "https://schema.org",
+          "@@type": "MedicalOrganization",
+          "name": "شِفاء | Shifaa",
+          "description": "منصة صحية رقمية لحجز الأطباء والاستشارات الطبية أونلاين وإدارة الملف الطبي وطلبات الصيدليات.",
+          "url": "@($"{Context.Request.Scheme}://{Context.Request.Host}/")",
+          "areaServed": ["Cairo", "Giza", "Egypt"]
+        }
+    </script>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/public-home.css" rel="stylesheet" />
+    <link href="~/css/online-services.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body>
+    <header class="public-header">
+        <div class="public-container header-inner">
+            <a aria-label="شِفاء - الصفحة الرئيسية" class="public-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">+</span><span>شِفاء</span>
+            </a>
+            <button aria-controls="public-nav" aria-expanded="false" aria-label="فتح القائمة" class="mobile-nav-toggle" type="button">☰</button>
+            <nav aria-label="القائمة الرئيسية" class="public-nav" id="public-nav">
+                <a href="#about">عن شِفاء</a>
+                <a href="#services">خدماتنا</a>
+                <a href="#how-it-works">كيف تعمل المنصة؟</a>
+                <a href="#support">الدعم والشكاوى</a>
+            </nav>
+            <div class="header-actions">
+                <button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button>
+                <a class="header-login" asp-controller="Account" asp-action="login">تسجيل الدخول</a>
+                <a class="button button-primary button-small" asp-controller="Account" asp-action="register">إنشاء حساب</a>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section aria-labelledby="hero-title" class="hero-section">
+            <img alt="طبيبة تهتم بمريضة وتطمئن عليها داخل عيادة مضيئة" class="hero-photo" fetchpriority="high" src="~/images/index-hero.webp" />
+            <div aria-hidden="true" class="hero-shade"></div>
+            <div class="public-container hero-content">
+                <div class="hero-copy" data-reveal="">
+                    <span class="eyebrow"><span class="eyebrow-dot"></span> رعايتك الصحية في مكان واحد</span>
+                    <h1 id="hero-title">الرعاية تبدأ بالاهتمام… <span>وشِفاء معاك في كل خطوة</span></h1>
+                    <p>احجز استشارتك أونلاين، ادفع إلكترونيًا، تواصل مع طبيبك، واستلم روشتتك لإرسالها إلى الصيدلية ومتابعة طلب الدواء والتوصيل من خلال تجربة واحدة منظمة.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" asp-controller="Account" asp-action="register">ابدأ مع شِفاء <span aria-hidden="true">←</span></a>
+                        <a class="button button-outline" asp-controller="@Ctrl("Patient")" asp-action="@Act("find_doctor")">استكشف الأطباء</a>
+                    </div>
+                    <div class="hero-note"><span class="note-icon">✓</span> خطوات أوضح للوصول إلى خدماتك الصحية</div>
+                </div>
+            </div>
+            <div class="hero-bottom-label"><span class="label-line"></span> رعاية أقرب. حياة أفضل.</div>
+        </section>
+        <section class="intro-section public-container" data-reveal="" id="about">
+            <div class="section-kicker">عن شِفاء</div>
+            <div class="intro-grid">
+                <h2>كل ما تحتاجه لتنظيم رحلتك الصحية، في مكان واحد.</h2>
+                <p>شِفاء منصة صحية رقمية تساعدك على إكمال رحلتك العلاجية أونلاين؛ من اختيار الطبيب وحجز الاستشارة وسداد الرسوم إلكترونيًا، إلى استلام الروشتة وإرسالها للصيدلية ومتابعة تجهيز الدواء وتوصيله، مع الاحتفاظ بملفك الصحي والتواصل مع طبيبك.</p>
+            </div>
+        </section>
+        <section class="services-section" id="services">
+            <div class="public-container">
+                <div class="section-heading" data-reveal="">
+                    <div><div class="section-kicker">خدمات المنصة</div><h2>خدمات تساعدك في كل مرحلة</h2></div>
+                    <p>تجربة مترابطة للمريض والطبيب، مع دعم إداري لمتابعة الشكاوى والاستفسارات.</p>
+                </div>
+                <div class="service-grid">
+                    <a class="service-card" data-reveal="" asp-controller="@Ctrl("Patient")" asp-action="@Act("find_doctor")">
+                        <span class="service-icon icon-doctor">✚</span><span class="service-index">01</span>
+                        <h3>الأطباء والحجوزات أونلاين</h3><p>ابحث عن الطبيب المناسب واحجز استشارتك أونلاين من داخل المنصة.</p><span class="service-link">استكشف الأطباء <b>←</b></span>
+                    </a>
+                    <a class="service-card" data-reveal="" asp-controller="@Ctrl("Patient")" asp-action="@Act("book_appointment")">
+                        <span class="service-icon icon-chat">◉</span><span class="service-index">02</span>
+                        <h3>الاستشارات عن بُعد</h3><p>تابع استشارتك مع الطبيب عبر وسائل التواصل المتاحة داخل شِفاء.</p><span class="service-link">ابدأ الحجز <b>←</b></span>
+                    </a>
+                    <a class="service-card" data-reveal="" asp-controller="@Ctrl("Patient")" asp-action="@Act("nearest_pharmacy")" asp-fragment="@Frag("prescription-order")">
+                        <span class="service-icon icon-pharmacy">＋</span><span class="service-index">03</span>
+                        <h3>الصيدليات والروشتات</h3><p>أرسل الروشتة للصيدلية، وتابع مراجعة التوافر والسعر وتجهيز الطلب.</p><span class="service-link">أرسل روشتتك <b>←</b></span>
+                    </a>
+                    <a class="service-card" data-reveal="" asp-controller="@Ctrl("Patient")" asp-action="@Act("book_appointment")" asp-fragment="@Frag("payment-info")">
+                        <span class="service-icon icon-payment">▣</span><span class="service-index">04</span>
+                        <h3>الدفع الإلكتروني</h3><p>خطة دفع إلكتروني عبر Paymob باستخدام البطاقات والمحافظ المدعومة.</p><span class="service-link">طرق الدفع <b>←</b></span>
+                    </a>
+                    <a class="service-card" data-reveal="" asp-controller="@Ctrl("Patient")" asp-action="@Act("patient_dashboard")" asp-fragment="@Frag("medical")">
+                        <span class="service-icon icon-record">▤</span><span class="service-index">05</span>
+                        <h3>الملف الطبي</h3><p>احتفظ ببياناتك الصحية ومؤشراتك الحيوية ومعلومات الطوارئ في مساحة منظمة.</p><span class="service-link">اعرف المزيد <b>←</b></span>
+                    </a>
+                    <a class="service-card" data-reveal="" asp-controller="@chatCtrl" asp-action="@chatAct">
+                        <span class="service-icon icon-chat">♡</span><span class="service-index">06</span>
+                        <h3>التواصل والمتابعة</h3><p>تابع محادثتك مع الطبيب واطّلع على مستجدات الاستشارة والروشتة.</p><span class="service-link">الدخول للمحادثات <b>←</b></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="doctor-section public-container" data-reveal="">
+            <div class="section-heading">
+                <div><div class="section-kicker">اختيار الطبيب</div><h2>ابدأ بالوصول إلى التخصص المناسب</h2></div>
+                <a class="text-arrow" asp-controller="@Ctrl("Patient")" asp-action="@Act("find_doctor")">عرض الأطباء <span>←</span></a>
+            </div>
+            <div class="doctor-preview-grid">
+                <article class="doctor-preview"><img alt="صورة توضيحية لطبيبة" loading="lazy" src="~/images/doctor-mona-ibrahim.jpg" /><div><strong>أطباء بتخصصات مختلفة</strong><span>تعرّف على التخصصات المتاحة</span></div></article>
+                <article class="doctor-preview"><img alt="صورة توضيحية لطبيب" loading="lazy" src="~/images/doctor-omar-adel.jpg" /><div><strong>بيانات مهنية واضحة</strong><span>راجع الملف المهني للطبيب</span></div></article>
+                <article class="doctor-preview"><img alt="صورة توضيحية لطبيبة" loading="lazy" src="~/images/doctor-sara-amin.jpg" /><div><strong>خطوات حجز منظمة</strong><span>ابدأ طلب حجز موعدك</span></div></article>
+            </div>
+        </section>
+        <section class="how-section" id="how-it-works">
+            <div class="public-container">
+                <div class="section-heading" data-reveal=""><div><div class="section-kicker">كيف تعمل شِفاء؟</div><h2>ابدأ بخطوات بسيطة</h2></div><p>كل نوع حساب له مساحة مناسبة لدوره داخل المنصة.</p></div>
+                <div class="steps-grid">
+                    <article class="step-card" data-reveal=""><span>1</span><h3>أنشئ حسابك</h3><p>أنشئ حساب المريض للوصول إلى خدمات شِفاء الصحية أونلاين.</p></article>
+                    <article class="step-card" data-reveal=""><span>2</span><h3>احجز وادفع</h3><p>اختر الطبيب والموعد، ثم أكمل الدفع الإلكتروني عند تفعيل بوابة Paymob.</p></article>
+                    <article class="step-card" data-reveal=""><span>3</span><h3>احضر الاستشارة</h3><p>تواصل مع طبيبك أونلاين وتابع تفاصيل الاستشارة من حسابك.</p></article>
+                    <article class="step-card" data-reveal=""><span>4</span><h3>أرسل الروشتة</h3><p>استلم الوصفة الطبية وأرسلها إلى الصيدلية التي تختارها.</p></article>
+                    <article class="step-card" data-reveal=""><span>5</span><h3>ادفع واستلم الدواء</h3><p>راجع توافر الأدوية والسعر، ثم أكمل الدفع وتابع حالة التوصيل.</p></article>
+                </div>
+            </div>
+        </section>
+        <section class="support-section public-container" data-reveal="" id="support">
+            <div class="support-card">
+                <div class="support-symbol">؟</div>
+                <div class="support-copy"><div class="section-kicker">فريق دعم شِفاء</div><h2>إحنا هنا علشان نساعدك</h2><p>لو عندك استفسار أو شكوى أو واجهتك مشكلة أثناء استخدام المنصة، سجّل الدخول وابعث رسالتك لفريق الدعم. ويتابع فريق الإدارة الرسائل من لوحة الأدمن.</p></div>
+                <a class="button button-light" asp-controller="@chatCtrl" asp-action="@chatAct">تواصل مع الدعم <span>←</span></a>
+            </div>
+        </section>
+    </main>
+    <footer class="public-footer">
+        <div class="public-container footer-main">
+            <div class="footer-brand-block"><a class="public-brand footer-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">+</span><span>شِفاء</span></a><p>رعاية أقرب. حياة أفضل.</p></div>
+            <div class="footer-column"><h3>روابط سريعة</h3><a href="#about">عن شِفاء</a><a href="#services">خدماتنا</a><a asp-controller="@Ctrl("Patient")" asp-action="@Act("find_doctor")">الأطباء</a><a href="#support">الدعم والشكاوى</a><a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a><a asp-controller="Home" asp-action="terms">الشروط والأحكام</a></div>
+            <div class="footer-column"><h3>الخدمات الإلكترونية</h3><a asp-controller="@Ctrl("Patient")" asp-action="@Act("book_appointment")">حجز استشارة أونلاين</a><a asp-controller="@Ctrl("Patient")" asp-action="@Act("nearest_pharmacy")">الصيدليات</a><a asp-controller="@Ctrl("Patient")" asp-action="@Act("nearest_pharmacy")" asp-fragment="@Frag("prescription-order")">إرسال روشتة للصيدلية</a><a asp-controller="@Ctrl("Patient")" asp-action="@Act("patient_dashboard")" asp-fragment="@Frag("medical")">الملف الطبي</a></div>
+            <div class="footer-column"><h3>طرق الدفع</h3><p class="footer-payment-provider">بوابة الدفع المقترحة: <strong>Paymob</strong></p><div class="payment-method-list"><span>Visa</span><span>Mastercard</span><span>المحافظ الإلكترونية</span></div><small>تفعيل الدفع الفعلي يتطلب ربط بوابة الدفع بالخادم.</small></div>
+        </div>
+        <div class="public-container footer-bottom"><span>© شِفاء — منصة رعاية صحية رقمية</span><span>واجهة تعريفية للمنصة · وسائل الدفع قيد التكامل</span></div>
+    </footer>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/public-home.js"></script>
+    <script src="~/js/auth-language.js"></script>
+</body>
+</html>

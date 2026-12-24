@@ -1,0 +1,201 @@
+@model SHIFAA.Models.RegisterInputModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+    var inviteToken = ViewBag.InviteToken as string ?? Model?.InviteToken;
+    var isValidInvite = ViewBag.IsValidInvite == true;
+    var invitedEmail = ViewBag.InvitedEmail as string;
+    var selectedRole = isValidInvite
+        ? "admin"
+        : (!string.IsNullOrWhiteSpace(Model?.AccountRole) ? Model.AccountRole.Trim().ToLowerInvariant() : "patient");
+    if (selectedRole is not ("patient" or "doctor" or "admin"))
+    {
+        selectedRole = "patient";
+    }
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>إنشاء حساب | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/register-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page register-page">
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-stage">
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1 class="auth-title">ابدأ رحلتك مع شفاء</h1>
+                    <p class="auth-subtitle">إنشاء حساب جديد</p>
+                </div>
+
+                @if (TempData["RegisterError"] != null)
+                {
+                    <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">
+                        @TempData["RegisterError"]
+                    </div>
+                }
+
+                @if (TempData["RegisterSuccess"] != null)
+                {
+                    <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">
+                        @TempData["RegisterSuccess"]
+                    </div>
+                }
+
+                @if (isValidInvite)
+                {
+                    <div class="info-box" style="color: #1d4ed8; border-color: #93c5fd; background-color: #eff6ff; margin-bottom: 14px;">
+                        تم التحقق من رابط الدعوة بنجاح؛ سيتم إنشاء حساب <strong>مسؤول الإدارة (أدمن)</strong> مباشرة.
+                        @if (!string.IsNullOrWhiteSpace(invitedEmail))
+                        {
+                            <div>البريد المخصص للدعوة: <strong>@invitedEmail</strong></div>
+                        }
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(inviteToken))
+                {
+                    <div class="info-box" style="color: #b45309; border-color: #fcd34d; background-color: #fffbeb; margin-bottom: 14px;">
+                        رابط الدعوة المرفق غير صالح أو منتهي الصلاحية أو مستخدم من قبل.
+                    </div>
+                }
+
+                <!-- الفورم بيبعت لأكشن register في AccountController -->
+                <form asp-controller="Account" asp-action="register" class="auth-form" data-invite-valid="@(isValidInvite ? "true" : "false")" data-selected-role="@selectedRole" method="post">
+                    @Html.AntiForgeryToken()
+                    <input id="InviteToken" name="InviteToken" type="hidden" value="@inviteToken" />
+
+                    <div class="form-group account-role-group">
+                        <label class="form-label" id="AccountRoleLabel">نوع الحساب</label>
+                        <div aria-labelledby="AccountRoleLabel" class="wf-role-choice-grid" role="group">
+                            <button aria-pressed="@(selectedRole == "patient" ? "true" : "false")" class="wf-role-choice @(selectedRole == "patient" ? "is-selected" : "")" data-account-role="patient" type="button" @(isValidInvite ? "disabled" : "")>
+                                <span aria-hidden="true" class="wf-role-choice-icon">👤</span>
+                                <strong>مريض</strong>
+                                <small>حجز ومتابعة الرعاية الصحية</small>
+                            </button>
+
+                            <button aria-pressed="@(selectedRole == "doctor" ? "true" : "false")" class="wf-role-choice @(selectedRole == "doctor" ? "is-selected" : "")" data-account-role="doctor" type="button" @(isValidInvite ? "disabled" : "")>
+                                <span aria-hidden="true" class="wf-role-choice-icon">🩺</span>
+                                <strong>طبيب</strong>
+                                <small>طلب انضمام وإضافة البيانات المهنية</small>
+                            </button>
+
+                            <button aria-pressed="@(selectedRole == "admin" ? "true" : "false")" class="wf-role-choice @(selectedRole == "admin" ? "is-selected" : "")" data-account-role="admin" type="button" @(isValidInvite ? "disabled" : "")>
+                                <span aria-hidden="true" class="wf-role-choice-icon">🛡️</span>
+                                <strong>مسؤول الإدارة</strong>
+                                <small>بدعوة إدارية معتمدة فقط</small>
+                            </button>
+                        </div>
+
+                        <select aria-label="نوع الحساب" class="wf-role-native-select" id="AccountRole" name="AccountRole" required="">
+                            <option selected="@(selectedRole == "patient")" value="patient">مريض</option>
+                            <option selected="@(selectedRole == "doctor")" value="doctor">طبيب</option>
+                            <option selected="@(selectedRole == "admin")" value="admin">مسؤول الإدارة (أدمن)</option>
+                        </select>
+
+                        <p class="form-hint">اختار نوع الحساب، وسيظهر لك النموذج المناسب تلقائيًا.</p>
+                    </div>
+
+                    <div aria-live="polite" class="wf-registration-note">
+                        @(isValidInvite ? "إنشاء حساب مسؤول إدارة عبر رابط دعوة معتمد." : "إنشاء حساب مريض بالبيانات الأساسية.")
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="FullName">الاسم بالكامل</label>
+                        <input autocomplete="name" class="form-input" id="FullName" name="FullName" placeholder="اسمك كما تحب أن نناديك" required="" type="text" value="@Model?.FullName" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="Email">البريد الإلكتروني</label>
+                        <input autocomplete="email" class="form-input" id="Email" name="Email" placeholder="name@example.com" required="" type="email" value="@(Model?.Email ?? invitedEmail)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="PhoneNumber">رقم الموبايل</label>
+                        <input autocomplete="tel" class="form-input" id="PhoneNumber" inputmode="tel" name="PhoneNumber" pattern="01[0-9][ ]?[0-9]{4}[ ]?[0-9]{4}" placeholder="01X XXXX XXXX" required="" title="اكتب رقم موبايل مصري من 11 رقم، يبدأ بـ 01" type="tel" value="@Model?.PhoneNumber" />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="Password">كلمة المرور</label>
+                        <div class="password-field">
+                            <input aria-describedby="PasswordHint" autocomplete="new-password" class="form-input" id="Password" minlength="12" name="Password" placeholder="أدخل كلمة مرور قوية" required="" type="password" />
+                            <button aria-controls="Password" class="toggle-password" data-hide-text="إخفاء" data-show-text="إظهار" type="button">إظهار</button>
+                        </div>
+                        <p class="form-hint" id="PasswordHint">استخدم ١٢ حرفًا على الأقل، وتجنّب اسمك أو بياناتك الشخصية.</p>
+                    </div>
+
+                    <!-- إصلاح إرسال الموافقة إلى السيرفر -->
+                    <label class="form-checkbox" for="AcceptTerms">
+                        <input checked="@(Model?.AcceptTerms == true)"
+                               id="AcceptTerms"
+                               name="AcceptTerms"
+                               value="true"
+                               required=""
+                               type="checkbox" />
+                        <span>أوافق على الشروط والأحكام وسياسة الخصوصية.</span>
+                    </label>
+
+                    <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
+
+                    <p class="auth-switch">
+                        عندك حساب بالفعل؟ <a class="link" asp-controller="Account" asp-action="login">تسجيل الدخول</a>
+                    </p>
+
+                    <div class="info-box">
+                        اختار نوع الحساب من أعلى النموذج. حسابات الأطباء تتضمن بيانات مهنية، وحسابات الإدارة تتطلب دعوة معتمدة.
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+
+    <script src="~/js/password-toggle.js" asp-append-version="true"></script>
+    <script src="~/js/register.js" asp-append-version="true"></script>
+    <script src="~/js/workflows.js" asp-append-version="true"></script>
+    <script src="~/js/register-steps.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js" asp-append-version="true"></script>
+</body>
+</html>

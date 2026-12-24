@@ -1,0 +1,107 @@
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = null;
+
+    // بنقرأ دور المستخدم من الـ Session عشان الرسالة والزرار يناسبوا حسابه
+    var role = Context.Session.GetString("UserRole");
+
+    var (roleLabel, dashController, dashAction, dashText) = role switch
+    {
+        "patient" => ("مريض", "Patient", "patient_dashboard", "العودة إلى مساحة المريض"),
+        "doctor" => ("طبيب", "Doctor", "doctor_dashboard", "العودة إلى لوحة الطبيب"),
+        "admin" => ("مسؤول", "Admin", "admin_overview", "العودة إلى لوحة الإدارة"),
+        _ => ("", "", "", "")
+    };
+
+    var hasRole = !string.IsNullOrEmpty(roleLabel);
+}
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    @{ ViewData["NoIndex"] = true; }
+    <title>الوصول غير مسموح | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/auth-layout-fix.css" rel="stylesheet" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+</head>
+<body class="auth-page">
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="navbar-logo">شفاء</span>
+                <span class="navbar-tagline">رعاية أقرب. حياة أفضل.</span>
+            </a>
+            <nav aria-label="روابط عامة" class="navbar-links">
+                <a class="navbar-link" asp-controller="Home" asp-action="Index" asp-fragment="support">المساعدة</a>
+                <button class="navbar-link" id="language-toggle" type="button">العربية</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth-stage">
+        <section class="auth-card-zone">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <p class="eyebrow">403 / صلاحيات الوصول</p>
+                    <h1 class="auth-title">هذه المساحة غير متاحة لحسابك</h1>
+                    @if (hasRole)
+                    {
+                        <p class="auth-subtitle">أنت مسجّل الدخول كـ@(roleLabel)، لكن الصفحة المطلوبة غير متاحة لهذا النوع من الحسابات.</p>
+                    }
+                    else
+                    {
+                        <p class="auth-subtitle">الصفحة المطلوبة تحتاج إلى تسجيل الدخول بحساب مخوّل.</p>
+                    }
+                </div>
+                <div class="auth-content">
+                    <div class="info-box">
+                        <p class="info-box-title">خصوصيتك أولًا</p>
+                        <p>الوصول إلى بيانات المرضى ولوحات الإدارة والأطباء متاح للحسابات المخوّلة فقط، ويمكنك العودة إلى مساحتك الخاصة في أي وقت.</p>
+                    </div>
+                    @if (hasRole)
+                    {
+                        <a class="btn btn-primary btn-block" asp-controller="@dashController" asp-action="@dashAction">@dashText</a>
+                        <a class="btn btn-soft btn-block" asp-controller="Account" asp-action="logout">تسجيل الخروج والدخول بحساب آخر</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-block" asp-controller="Account" asp-action="login">تسجيل الدخول</a>
+                        <a class="btn btn-soft btn-block" asp-controller="Home" asp-action="Index">العودة إلى الرئيسية</a>
+                    }
+                    <p class="auth-note">تعتقد أن هناك خطأ في الصلاحيات؟ <a class="link" asp-controller="Home" asp-action="Index" asp-fragment="support">تواصل مع الدعم.</a></p>
+                </div>
+            </div>
+        </section>
+        <div class="auth-photo">
+            <div class="auth-caption">
+                <h2 class="auth-caption-title">رعايتك تبدأ بالاطمئنان</h2>
+                <p class="auth-caption-text">احجز مع طبيبك، تابع مواعيدك، ووصل لأقرب صيدلية في القاهرة والجيزة.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <nav aria-label="روابط قانونية" class="footer-links">
+                <a asp-controller="Home" asp-action="privacy_policy">سياسة الخصوصية</a>
+                <a asp-controller="Home" asp-action="terms">الشروط والأحكام</a>
+            </nav>
+            <p>شفاء / القاهرة والجيزة · نموذج واجهة</p>
+        </div>
+    </footer>
+
+    <script src="~/js/workflows.js"></script>
+    <script src="~/js/common-ui.js"></script>
+    <script src="~/js/auth-language.js"></script>
+</body>
+</html>

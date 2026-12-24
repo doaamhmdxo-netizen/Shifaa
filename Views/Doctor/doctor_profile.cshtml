@@ -1,0 +1,194 @@
+@model DoctorPublicProfileViewModel
+@using SHIFAA.Data
+@{
+    ViewData["Title"] = "Doctor Profile";
+
+    var profile = Model.Profile;
+    var name = profile.UserAccount?.FullName ?? "";
+    var initial = (name.Replace("د.", "").Trim() + "ش")[0].ToString();
+    var fee = profile.ConsultationFee.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    var reviews = Model.Reviews;
+    var reviewCount = Model.ReviewCount;
+    var avgRating = Model.AverageRating;
+    var canReview = Model.CanReview;
+    var myReview = Model.MyReview;
+    var selectedRating = myReview?.Rating ?? 5;
+
+    string Ar(string text) => string.Concat(text.Select(c => c >= '0' && c <= '9' ? (char)('٠' + (c - '0')) : c));
+    string Stars(int count) => new string('★', Math.Clamp(count, 0, 5)) + new string('☆', 5 - Math.Clamp(count, 0, 5));
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الملف الشخصي للطبيب | شفاء</title>
+    <partial name="_AppHeadMeta" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="~/css/main-style.css" rel="stylesheet" />
+    <link href="~/css/dashboard-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/workflow-ui.css" rel="stylesheet" />
+    <link href="~/css/responsive.css" rel="stylesheet" />
+    <link href="~/css/language-ui.css" rel="stylesheet" />
+    <link href="~/css/doctor-profile.css" rel="stylesheet" />
+</head>
+<body data-role="patient">
+    <div class="dashboard">
+        <aside class="sidebar" id="sidebar">
+            <a class="sidebar-brand" asp-controller="Patient" asp-action="patient_dashboard"><span class="sidebar-logo-icon"><i data-lucide="plus"></i></span><span class="sidebar-logo">شفاء</span></a>
+            <p class="sidebar-tagline">رعاية أقرب. حياة أفضل.</p><p class="sidebar-section-title">مساحة المريض</p>
+            <nav aria-label="القائمة الرئيسية" class="sidebar-nav">
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard"><i data-lucide="house"></i><span>الرئيسية</span></a>
+                <a class="nav-item active" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="search"></i><span>ابحث عن طبيب</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="my-appointments"><i data-lucide="calendar"></i><span>مواعيدي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="chats"><i data-lucide="messages-square"></i><span>محادثاتي مع الأطباء</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="medical"><i data-lucide="file-text"></i><span>ملفي الطبي</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="prescriptions"><i data-lucide="file-check-2"></i><span>روشتاتي الطبية</span></a>
+                <a class="nav-item" asp-controller="Patient" asp-action="nearest_pharmacy"><i data-lucide="map-pin"></i><span>أقرب صيدلية</span></a>
+            </nav>
+            <div class="sidebar-bottom"><div class="help-card"><i data-lucide="circle-help"></i><p class="help-card-title">محتاج مساعدة؟</p><p class="help-card-text">فريق شفاء معاك خطوة بخطوة</p></div><a class="nav-item" asp-controller="Patient" asp-action="patient_dashboard" asp-fragment="settings"><i data-lucide="settings"></i><span>الإعدادات</span></a><a class="nav-item" asp-controller="Account" asp-action="logout"><i data-lucide="log-out"></i><span>تسجيل الخروج</span></a></div>
+        </aside>
+        <div class="dashboard-body">
+            <header class="topbar"><button aria-controls="sidebar" aria-expanded="false" aria-label="فتح القائمة" class="menu-toggle" type="button"><i data-lucide="menu"></i></button><div class="topbar-location"><i data-lucide="map-pin"></i><div><p class="topbar-location-title">القاهرة والجيزة</p><p class="topbar-location-text">رعايتك الصحية في مكان واحد</p></div></div><div class="topbar-actions"><button aria-label="تغيير اللغة إلى الإنجليزية" class="language-toggle-btn" id="language-toggle" type="button">English</button><button aria-label="الإشعارات" class="notification-btn" type="button"><i data-lucide="bell"></i></button><div class="topbar-user"><p class="topbar-user-name">أهلًا، @Model.UserName</p><p class="topbar-user-role">حساب المريض</p></div></div></header>
+            <main class="page-content doctor-profile-page">
+                <div class="page-header"><div><a class="doctor-profile-back" asp-controller="Patient" asp-action="find_doctor"><i data-lucide="arrow-right"></i><span>العودة إلى نتائج الأطباء</span></a><h1 class="page-title">الملف الشخصي للطبيب</h1><p class="page-subtitle">راجع بيانات الطبيب وتخصصه وتقييمات المرضى قبل حجز الاستشارة.</p></div></div>
+                <section class="card" style="padding:28px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+                    <span aria-hidden="true" style="width:96px;height:96px;font-size:2rem;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e2eceb;color:#14565a;font-weight:800;">@initial</span>
+                    <div style="flex:1;min-width:240px;">
+                        <h2 class="panel-title" style="margin:0 0 4px;">@name</h2>
+                        <p class="page-subtitle" style="margin:0 0 10px;">@profile.Specialty</p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                            @if (profile.ExperienceYears > 0)
+                            {
+                                <span class="badge badge-success">خبرة @Ar(profile.ExperienceYears.ToString()) سنة</span>
+                            }
+                            @if (reviewCount > 0)
+                            {
+                                <span class="badge badge-warning" style="font-size:0.9rem;">★ @Ar(avgRating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) (@Ar(reviewCount.ToString()) تقييم)</span>
+                            }
+                            else
+                            {
+                                <span class="badge">لا توجد تقييمات بعد</span>
+                            }
+                        </div>
+                    </div>
+                    <div style="text-align:center;min-width:160px;">
+                        <p class="doctor-card-price" style="margin:0;">@Ar(fee) ج.م</p>
+                        <p class="doctor-card-price-label" style="margin:0 0 12px;">سعر الكشف</p>
+                        <a class="btn btn-primary btn-block" asp-controller="Patient" asp-action="book_appointment" asp-route-doctorId="@profile.Id">احجز موعد</a>
+                    </div>
+                </section>
+
+                <section class="card" style="padding:24px;margin-top:16px;">
+                    <h3 class="panel-title">بيانات العيادة</h3>
+                    <dl style="display:grid;gap:12px;margin:0;">
+                        @if (!string.IsNullOrWhiteSpace(profile.ClinicName))
+                        {
+                            <div><dt style="font-weight:700;">العيادة</dt><dd style="margin:0;">@profile.ClinicName</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(profile.ClinicAddress))
+                        {
+                            <div><dt style="font-weight:700;">العنوان</dt><dd style="margin:0;">@profile.ClinicAddress</dd></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(profile.HospitalName))
+                        {
+                            <div><dt style="font-weight:700;">المستشفى</dt><dd style="margin:0;">@profile.HospitalName</dd></div>
+                        }
+                    </dl>
+                </section>
+
+                @if (!string.IsNullOrWhiteSpace(profile.Bio))
+                {
+                    <section class="card" style="padding:24px;margin-top:16px;">
+                        <h3 class="panel-title">نبذة عن الطبيب</h3>
+                        <p style="margin:0;line-height:1.9;">@profile.Bio</p>
+                    </section>
+                }
+
+                <section class="card" id="reviews" style="padding:24px;margin-top:16px;">
+                    <div class="panel-header" style="margin-bottom:16px;">
+                        <div>
+                            <h3 class="panel-title" style="margin:0;">تقييمات المرضى (@Ar(reviewCount.ToString()))</h3>
+                            @if (reviewCount > 0)
+                            {
+                                <p class="page-subtitle" style="margin:4px 0 0;">متوسط التقييم العام: <strong>★ @Ar(avgRating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) من ٥</strong></p>
+                            }
+                        </div>
+                    </div>
+
+                    @if (TempData["ReviewError"] != null)
+                    {
+                        <div class="info-box" style="color: #b91c1c; border-color: #fca5a5; background-color: #fef2f2; margin-bottom: 14px;">@TempData["ReviewError"]</div>
+                    }
+                    @if (TempData["ReviewSuccess"] != null)
+                    {
+                        <div class="info-box" style="color: #15803d; border-color: #86efac; background-color: #f0fdf4; margin-bottom: 14px;">@TempData["ReviewSuccess"]</div>
+                    }
+
+                    @if (canReview)
+                    {
+                        <form asp-controller="Doctor" asp-action="SubmitReview" method="post" class="auth-form" style="padding:16px;border:1px solid #e2eceb;border-radius:12px;margin-bottom:20px;background:#f8fbfb;">
+                            @Html.AntiForgeryToken()
+                            <input name="doctorProfileId" type="hidden" value="@profile.Id" />
+                            <h4 style="margin:0 0 12px;">@(myReview != null ? "تعديل تقييمك السابق للطبيب" : "أضف تقييمك للطبيب")</h4>
+                            <div class="form-group">
+                                <label class="form-label" for="ReviewRating">التقييم</label>
+                                <select class="form-input" id="ReviewRating" name="rating" required="">
+                                    <option selected="@(selectedRating == 5)" value="5">★★★★★ (٥ / ٥ - ممتاز)</option>
+                                    <option selected="@(selectedRating == 4)" value="4">★★★★☆ (٤ / ٥ - جيد جدًا)</option>
+                                    <option selected="@(selectedRating == 3)" value="3">★★★☆☆ (٣ / ٥ - جيد)</option>
+                                    <option selected="@(selectedRating == 2)" value="2">★★☆☆☆ (٢ / ٥ - مقبول)</option>
+                                    <option selected="@(selectedRating == 1)" value="1">★☆☆☆☆ (١ / ٥ - ضعيف)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ReviewComment">تعليقك عن التجربة (اختياري)</label>
+                                <textarea class="form-textarea" id="ReviewComment" maxlength="1000" name="comment" placeholder="اكتب رأيك في الاستشارة والالتزام بالمواعيد..." rows="3">@myReview?.Comment</textarea>
+                            </div>
+                            <button class="btn btn-primary" type="submit">@(myReview != null ? "تحديث التقييم" : "إرسال التقييم")</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="info-box" style="margin-bottom: 16px;">
+                            يمكنك إضافة تقييم للطبيب بعد حجز موعد معه.
+                        </div>
+                    }
+
+                    @if (reviews.Count == 0)
+                    {
+                        <p style="margin:0;color:#64748b;">لا توجد تقييمات مكتوبة لهذا الطبيب حتى الآن.</p>
+                    }
+                    else
+                    {
+                        <div style="display:grid;gap:12px;">
+                            @foreach (var rev in reviews)
+                            {
+                                <article style="padding:14px;border:1px solid #e2eceb;border-radius:12px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <strong>@rev.PatientName</strong>
+                                        <span style="color:#d97706;font-weight:700;">@Stars(rev.Rating) (@Ar(rev.Rating.ToString())/٥)</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(rev.Comment))
+                                    {
+                                        <p style="margin:8px 0 4px;line-height:1.8;">@rev.Comment</p>
+                                    }
+                                    <small style="color:#64748b;">@rev.UpdatedAt.AddHours(2).ToString("yyyy-MM-dd HH:mm")</small>
+                                </article>
+                            }
+                        </div>
+                    }
+                </section>
+            </main>
+            <footer class="footer"><div class="footer-inner"><p>شفاء / القاهرة والجيزة</p><p>رعايتك الصحية في مكان واحد</p></div></footer>
+        </div>
+    </div>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    <script src="~/js/common-ui.js" asp-append-version="true"></script>
+    <script src="~/js/auth-language.js" asp-append-version="true"></script>
+</body>
+</html>
