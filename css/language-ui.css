@@ -1,0 +1,26 @@
+/* Shared bilingual controls and directional refinements across every Shifaa screen. */
+.language-toggle-btn,#language-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 13px;border:1px solid rgba(8,119,128,.22);border-radius:10px;background:rgba(255,255,255,.88);color:#087780;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.language-toggle-btn:hover,#language-toggle:hover{background:#eaf6f3;border-color:#78b8ae;box-shadow:0 4px 14px rgba(8,119,128,.1)}
+.header-actions #language-toggle{margin-inline-end:8px}
+.topbar-actions #language-toggle{margin-inline-end:10px}
+body.language-en{direction:ltr;text-align:left;font-family:Arial,Helvetica,sans-serif}
+body.language-en .dashboard{direction:ltr}
+body.language-en .sidebar,body.language-en .sidebar-bottom,body.language-en .sidebar-nav{direction:ltr;text-align:left}
+body.language-en .sidebar-nav .nav-item{direction:ltr;text-align:left}
+body.language-en .dashboard-body{direction:ltr}
+body.language-en .topbar,body.language-en .topbar-actions{direction:ltr}
+body.language-en .page-content{direction:ltr;text-align:left}
+body.language-en .footer-inner{direction:ltr;text-align:left}
+body.language-en .doctor-card,body.language-en .appointment-row,body.language-en .appointment-card{direction:ltr}
+body.language-en .doctor-card-info,body.language-en .doctor-card-side,body.language-en .appointment-doctor,body.language-en .appointment-time{text-align:left}
+body.language-en .chat-contact,body.language-en .chat-bubble,body.language-en .chat-composer,body.language-en .chat-conversation-head{direction:ltr;text-align:left}
+body.language-en .chat-bubble time{ text-align:right }
+body.language-en .chat-contact-side{align-items:flex-start}
+body.language-en .chat-composer textarea{direction:ltr;text-align:left}
+body.language-en .public-header,body.language-en .public-footer,body.language-en .public-container,body.language-en .header-inner,body.language-en .header-actions{direction:ltr;text-align:left}
+body.language-en .auth-page,body.language-en .auth-stage{direction:ltr}
+body.language-en .auth-card,body.language-en .auth-form,body.language-en .auth-header,body.language-en .auth-switch,body.language-en .auth-caption{text-align:left}
+body.language-en input,body.language-en textarea,body.language-en select{direction:ltr;text-align:left}
+body.language-en .filter-panel,body.language-en .filters-header,body.language-en .sort-box{direction:ltr;text-align:left}
+body.language-en .chat-empty-state,body.language-en .chat-booking-row{direction:ltr;text-align:left}
+@media(max-width:720px){.header-actions #language-toggle{margin-inline-end:0}.topbar-actions #language-toggle{margin-inline-end:4px;padding-inline:9px}}

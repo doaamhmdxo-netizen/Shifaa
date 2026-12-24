@@ -1,0 +1,428 @@
+/* Registration page layout correction.
+   The form is content-driven: it grows with patient/doctor/admin fields and
+   the footer stays in normal document flow after the complete form. */
+body.auth-page.register-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #102d3b;
+}
+
+body.auth-page.register-page > .auth-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(440px, 520px);
+  align-items: start;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-height: max(620px, calc(100svh - 136px));
+  box-sizing: border-box;
+  padding: clamp(28px, 4vh, 48px) clamp(24px, 5vw, 76px);
+  overflow: visible;
+  background: #102d3b;
+}
+
+body.auth-page.register-page > .auth-stage > .auth-photo {
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto auto 0;
+  width: 100%;
+  /* Keep the artwork tied to the viewport, not to the growing form card. */
+  height: max(620px, calc(100svh - 136px));
+  min-height: 0;
+  pointer-events: none;
+  background-color: #102d3b;
+  /* Show the image at its natural ratio; scale down to fit the screen width,
+     never enlarge beyond the source image's native 2048px width. */
+  background-size: min(100vw, 2048px) auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+
+body.auth-page.register-page > .auth-stage > .auth-card-zone {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+body.auth-page.register-page .auth-card {
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(22px, 2.5vw, 34px);
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 18px 55px rgba(4,25,37,.25);
+  overflow: visible;
+}
+
+body.auth-page.register-page .auth-header {
+  margin-bottom: 18px;
+}
+
+body.auth-page.register-page .auth-title {
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  line-height: 1.4;
+}
+
+body.auth-page.register-page .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+body.auth-page.register-page .auth-form > *,
+body.auth-page.register-page .wf-doctor-registration-fields,
+body.auth-page.register-page .wf-admin-invitation {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.auth-page.register-page .form-group {
+  margin: 0;
+}
+
+body.auth-page.register-page .wf-role-choice-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.auth-page.register-page .wf-role-choice {
+  min-width: 0;
+  min-height: 104px;
+  padding: 10px 7px;
+  overflow-wrap: anywhere;
+}
+
+body.auth-page.register-page .wf-role-choice small {
+  font-size: .70rem;
+}
+
+body.auth-page.register-page .wf-doctor-registration-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.auth-page.register-page .wf-doctor-registration-fields,
+body.auth-page.register-page .wf-admin-invitation {
+  margin: 4px 0;
+  padding: 14px;
+}
+
+body.auth-page.register-page .footer {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: 0;
+  transform: none;
+}
+
+body.auth-page.register-page > .footer .footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 66px;
+  padding-block: 12px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 899px) {
+  body.auth-page.register-page > .auth-stage {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 28px 18px 36px;
+  }
+  body.auth-page.register-page > .auth-stage > .auth-photo {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: max(420px, calc(100svh - 112px));
+    min-height: 0;
+    background-size: min(100vw, 2048px) auto !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+  }
+  body.auth-page.register-page > .auth-stage > .auth-card-zone {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+  body.auth-page.register-page .auth-card {
+    max-width: 560px;
+    padding: 25px 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  body.auth-page.register-page > .auth-stage {
+    padding: 18px 12px 26px;
+  }
+  body.auth-page.register-page .auth-card {
+    padding: 21px 16px;
+    border-radius: 19px;
+  }
+  body.auth-page.register-page .wf-role-choice-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  body.auth-page.register-page .wf-role-choice {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    justify-items: start;
+    align-items: center;
+    min-height: 66px;
+    padding: 9px 12px;
+    text-align: right;
+  }
+  body.auth-page.register-page .wf-role-choice-icon {
+    grid-row: 1 / 3;
+  }
+  body.auth-page.register-page .wf-role-choice small {
+    font-size: .75rem;
+  }
+  body.auth-page.register-page .wf-doctor-registration-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.auth-page.register-page .wf-doctor-field-wide {
+    grid-column: auto;
+  }
+  body.auth-page.register-page > .footer .footer-inner {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 15px 12px;
+  }
+}
+
+/* Full-viewport artwork: independent from the registration card and page length. */
+body.auth-page.register-page > .auth-stage {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+body.auth-page.register-page > .auth-stage > .auth-photo {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  background-color: #102d3b;
+  background-size: min(100vw, 2048px) auto !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+}
+body.auth-page.register-page > .footer { position: relative; z-index: 4; }
+body.auth-page.register-page > .footer {
+  background: rgba(10, 35, 47, .76);
+  backdrop-filter: blur(10px);
+}
+
+/* Progressive registration wizard */
+body.auth-page.register-page .auth-form {
+  gap: 14px;
+}
+body.auth-page.register-page .register-wizard-progress {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 4px;
+}
+body.auth-page.register-page .register-wizard-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #174a55;
+  font-size: .92rem;
+}
+body.auth-page.register-page .register-wizard-step-count {
+  color: #54717a;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+body.auth-page.register-page .register-wizard-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e5edef;
+}
+body.auth-page.register-page .register-wizard-track span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #006d77, #55b6b0);
+  transition: width .35s ease;
+}
+body.auth-page.register-page .auth-form > [hidden],
+body.auth-page.register-page .auth-form [hidden] {
+  display: none !important;
+}
+body.auth-page.register-page .register-wizard-active {
+  animation: registerStepIn .28s ease both;
+}
+@keyframes registerStepIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.auth-page.register-page .register-wizard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+body.auth-page.register-page .register-wizard-controls .btn {
+  min-width: 112px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+body.auth-page.register-page .register-wizard-back {
+  color: #24545d;
+  background: #edf4f4;
+  border: 1px solid #d5e3e5;
+}
+body.auth-page.register-page .register-wizard-back:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+body.auth-page.register-page .register-wizard-next {
+  margin-inline-start: auto;
+}
+body.auth-page.register-page .register-wizard-controls [hidden] {
+  display: none !important;
+}
+body.auth-page.register-page .register-wizard-note {
+  font-size: .82rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.auth-page.register-page .register-wizard-active,
+  body.auth-page.register-page .register-wizard-track span {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* English registration wizard refinements */
+body.auth-page.register-page.language-en {
+  font-family: Arial, Helvetica, sans-serif;
+}
+body.auth-page.register-page.language-en .auth-card,
+body.auth-page.register-page.language-en .auth-form,
+body.auth-page.register-page.language-en .auth-header,
+body.auth-page.register-page.language-en .auth-caption,
+body.auth-page.register-page.language-en .navbar,
+body.auth-page.register-page.language-en .footer {
+  font-family: Arial, Helvetica, sans-serif;
+  direction: ltr;
+}
+body.auth-page.register-page.language-en .register-wizard-progress-top {
+  text-align: left;
+}
+body.auth-page.register-page.language-en .register-wizard-controls {
+  direction: ltr;
+}
+body.auth-page.register-page.language-en .register-wizard-next {
+  margin-left: auto;
+  margin-right: 0;
+}
+body.auth-page.register-page.language-en .form-label,
+body.auth-page.register-page.language-en .form-hint,
+body.auth-page.register-page.language-en .wf-registration-note,
+body.auth-page.register-page.language-en .wf-doctor-registration-heading,
+body.auth-page.register-page.language-en .wf-admin-invitation-heading {
+  text-align: left;
+}
+body.auth-page.register-page.language-en .wf-role-choice-grid {
+  direction: ltr;
+}
+body.auth-page.register-page.language-en .wf-role-choice {
+  text-align: left;
+}
+body.auth-page.register-page.language-en .form-checkbox {
+  direction: ltr;
+  text-align: left;
+}
+body.auth-page.register-page.language-en .password-field {
+  direction: ltr;
+}
+
+/* Keep registration chrome steady while the wizard changes its active field. */
+body.auth-page.register-page > .footer {
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+body.auth-page.register-page > .navbar {
+  position: sticky; top: 0; z-index: 20; flex-shrink: 0;
+  background: rgba(10, 35, 47, .42); backdrop-filter: blur(10px);
+  animation: none !important; transform: none !important; transition: none !important; will-change: auto !important;
+}
+body.auth-page.register-page > .footer {
+  position: relative;
+  z-index: 4;
+  margin-top: 0;
+}
+body.auth-page.register-page .auth-stage,
+body.auth-page.register-page .auth-card-zone {
+  transform: none;
+}
+
+/* Reserve a consistent desktop stage height so changing wizard steps never shifts the footer. */
+@media (min-width: 900px) {
+  body.auth-page.register-page > .auth-stage {
+    height: max(620px, calc(100svh - 136px));
+    min-height: max(620px, calc(100svh - 136px));
+    overflow: visible;
+  }
+  body.auth-page.register-page > .auth-stage > .auth-card-zone {
+    align-items: flex-start;
+  }
+  body.auth-page.register-page .auth-card {
+    max-height: calc(100svh - 190px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 899px) {
+  body.auth-page.register-page > .auth-stage {
+    height: auto;
+    min-height: 0;
+  }
+  body.auth-page.register-page .auth-card {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* Final registration artwork rule: stable crop in RTL and LTR, no competing responsive !important override. */
+body.auth-page.register-page > .auth-stage > .auth-photo {
+  background-attachment: scroll !important;
+  background-size: min(100vw, 2048px) auto !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+@media (max-width: 899px) {
+  body.auth-page.register-page > .auth-stage > .auth-photo { background-attachment: scroll !important; background-size: auto 100svh !important; background-position: center top !important; }
+}

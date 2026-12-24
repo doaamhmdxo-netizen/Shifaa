@@ -1,0 +1,59 @@
+/* Additive styles for Shifaa online consultation, Paymob information, and pharmacy orders. */
+.service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.icon-payment { background:#eaf3f1; color:#087780; }
+.footer-main { align-items:flex-start; display:grid; grid-template-columns:1.1fr 1fr 1.25fr 1.3fr; gap:28px; }
+.footer-brand-block .footer-brand { display:inline-flex; }
+.footer-brand-block > p { color:#bbceca; margin:12px 0 0; }
+.footer-column { display:flex; flex-direction:column; align-items:flex-start; gap:9px; font-size:.9rem; }
+.footer-column h3 { color:#fff; font-size:1rem; margin:3px 0 5px; }
+.footer-column a { color:#d0e0dc; }
+.footer-column a:hover { color:#fff; }
+.footer-payment-provider { color:#d0e0dc; margin:0; line-height:1.7; }
+.payment-method-list { display:flex; flex-wrap:wrap; gap:7px; }
+.payment-method-list span { border:1px solid rgba(255,255,255,.24); border-radius:7px; padding:5px 9px; color:#fff; font-size:.78rem; }
+.footer-column small { color:#9db7b2; line-height:1.6; }
+.payment-info-card,.pharmacy-order-payment-note { border:1px solid #dcebe7; border-radius:14px; background:#f4faf8; padding:14px; margin-block:14px; }
+.payment-info-heading { display:flex; align-items:center; gap:9px; color:#126b6d; }
+.payment-info-heading i { width:19px; height:19px; }
+.payment-info-card p { color:#526d6c; line-height:1.7; margin:8px 0; }
+.payment-info-card small,.field-hint { color:#718482; font-size:.82rem; line-height:1.7; }
+.prescription-order-panel { margin-top:28px; padding:clamp(18px,3vw,28px); }
+.panel-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.online-eyebrow { color:var(--color-primary,#087780); font-size:.82rem; font-weight:800; }
+.panel-title-row .panel-title { margin:5px 0 7px; }
+.panel-title-row .panel-subtitle { max-width:650px; line-height:1.8; }
+.prescription-panel-icon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:14px; color:#087780; background:#e8f4f1; }
+.prescription-order-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+.prescription-order-form .form-group { min-width:0; }
+.prescription-order-form .form-group:nth-child(5),.prescription-order-form .pharmacy-order-payment-note,.prescription-order-form button,.prescription-order-form #pharmacy-order-status { grid-column:1/-1; }
+.prescription-order-form .form-input { width:100%; }
+.pharmacy-order-payment-note { display:flex; align-items:flex-start; gap:12px; margin:0; }
+.pharmacy-order-payment-note > i { color:#087780; flex:0 0 auto; }
+.pharmacy-order-payment-note strong,.pharmacy-order-payment-note small { display:block; }
+.pharmacy-order-payment-note small { color:#718482; line-height:1.65; margin-top:4px; }
+.online-admin-permissions { padding-inline-start:22px; color:var(--color-text-muted,#718482); line-height:1.9; }
+@media(max-width:1000px){.footer-main{grid-template-columns:repeat(2,minmax(0,1fr));}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:760px){.footer-main{grid-template-columns:1fr 1fr;gap:22px;}.footer-brand-block{grid-column:1/-1}.prescription-order-form{grid-template-columns:1fr}.prescription-order-form .form-group,.prescription-order-form .pharmacy-order-payment-note,.prescription-order-form button,.prescription-order-form #pharmacy-order-status{grid-column:1}.panel-title-row{gap:10px}.prescription-panel-icon{width:42px;height:42px;flex-basis:42px;}}
+@media(max-width:480px){.footer-main{grid-template-columns:1fr}.footer-brand-block{grid-column:auto}.service-grid{grid-template-columns:1fr}}
+
+
+/* Booking checkout preview: additive styles, preserving the existing Shifaa theme. */
+.checkout-preview { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
+.checkout-preview h2,.checkout-preview h3 { margin:0; color:var(--color-text,#173b3b); }
+.checkout-preview > p { margin:0; line-height:1.8; }
+.checkout-details { display:grid; gap:0; border:1px solid var(--color-border,#dce8e5); border-radius:12px; overflow:hidden; }
+.checkout-details > div { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:11px 14px; border-bottom:1px solid var(--color-border,#dce8e5); }
+.checkout-details > div:last-child { border-bottom:0; }
+.checkout-details dt { color:var(--color-text-muted,#718482); }
+.checkout-details dd { margin:0; text-align:end; font-weight:700; }
+.checkout-methods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.checkout-method { display:flex; align-items:center; gap:10px; border:1px solid var(--color-border,#dce8e5); border-radius:12px; padding:13px; cursor:pointer; }
+.checkout-method:has(input:checked) { border-color:var(--color-primary,#087780); background:var(--color-primary-soft,#edf7f4); }
+.checkout-method span,.checkout-method small { display:block; }
+.checkout-method small { color:var(--color-text-muted,#718482); font-size:.8rem; margin-top:3px; }
+.checkout-notice { padding:12px 14px; border-radius:10px; background:#fff8e8; color:#76551b; line-height:1.75; }
+.checkout-preview .btn { align-self:flex-start; }
+@media(max-width:560px) {
+  .checkout-methods { grid-template-columns:1fr; }
+  .checkout-details > div { gap:8px; }
+}

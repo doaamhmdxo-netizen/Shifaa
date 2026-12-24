@@ -1,0 +1,105 @@
+/* ==========================================================
+   page-doctor.css: تنسيق لوحة متابعة الطبيب فقط
+   ========================================================== */
+
+/* ---------- جدول المواعيد + الكشف القادم ----------
+   من 1000px: الجدول واسع (يمين) والكارت الغامق عمود 320px */
+.doctor-overview {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 1000px) {
+  .doctor-overview {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.schedule-panel {
+  min-width: 0;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ---------- أيام الأسبوع ----------
+   overflow-x: على الموبايل الأيام بتتحرك أفقيًا بدل ما تضغط */
+.day-strip {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+
+.day-tab {
+  display: flex;
+  flex: 1 0 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  background-color: var(--color-background);
+  border-radius: var(--radius-input);
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.day-tab strong {
+  font-size: 1.125rem;
+  font-weight: var(--weight-extra-bold);
+}
+
+.day-tab:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.day-tab.is-active {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.schedule-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ---------- كارت الكشف القادم (فوق .card-dark) ---------- */
+.next-patient {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.next-patient-label {
+  font-size: var(--font-size-label);
+  color: var(--color-text-on-dark-muted);
+}
+
+.next-patient-name {
+  font-size: 1.75rem;
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.next-patient-meta {
+  font-size: var(--font-size-label);
+  color: var(--color-text-on-dark-muted);
+}
+
+/* الزرار يتزق لآخر الكارت */
+.next-patient .btn {
+  margin-top: auto;
+}

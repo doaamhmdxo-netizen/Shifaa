@@ -1,0 +1,112 @@
+/* ==========================================================
+   Shifaa – Responsive safety layer
+   Loaded after page styles to normalize layouts across devices.
+   ========================================================== */
+:root {
+  --page-gutter: clamp(12px, 3.5vw, 32px);
+}
+
+html { width: 100%; min-width: 320px; overflow-x: hidden; overflow-x: clip; }
+body { width: 100%; min-width: 320px; overflow-x: hidden; overflow-x: clip; }
+img, video, iframe, canvas, svg { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+.container { width: min(100%, var(--container-max-width)); }
+
+/* Prevent grid/flex children from forcing the viewport wider. */
+.dashboard, .dashboard-body, .page-content, main, section,
+.card, .panel, .auth-card, .auth-container, .form-group,
+.appointment-card, .page-header, .panel-header { min-width: 0; }
+
+/* Flexible grids */
+.stats-grid, .kpi-grid, .specialties-grid, .doctors-grid,
+.doctor-grid, .cards-grid, .admin-grid, .dashboard-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+/* Tables remain usable without creating page-level horizontal scrolling. */
+.table-wrap, .table-responsive, .calendar-scroll {
+  width: 100%; max-width: 100%; overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.table-wrap table, .table-responsive table { max-width: 100%; }
+.wf-table { min-width: 520px; }
+
+/* Long labels, addresses and form values should wrap instead of overflowing. */
+.page-title, .page-subtitle, .panel-title, .doctor-name,
+.pharmacy-name, .topbar-location-title, .topbar-user-name,
+.nav-item, .breadcrumb, td, th, label { overflow-wrap: anywhere; }
+
+/* Dashboard shell */
+.dashboard { width: 100%; }
+.dashboard-body { flex: 1 1 auto; }
+.page-content { padding-inline: var(--page-gutter); }
+.topbar { flex-wrap: wrap; }
+.topbar-actions { min-width: 0; }
+.sidebar { max-width: min(86vw, var(--sidebar-width, 280px)); }
+.menu-toggle { touch-action: manipulation; }
+
+/* Forms and action groups */
+.form-row, .form-grid, .location-bar, .filter-row,
+.pharmacy-actions, .wf-actions { min-width: 0; }
+.form-row, .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.btn, button { touch-action: manipulation; }
+
+@media (max-width: 899px) {
+  .dashboard { display: block; min-height: 100vh; }
+  .dashboard-body { width: 100%; }
+  .page-content { padding-block: 20px; }
+  .sidebar { height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; max-height: 100vh; max-height: 100dvh; overflow-y: auto; }
+  .topbar { position: sticky; top: 0; }
+  .page-header { align-items: stretch; }
+}
+
+@media (max-width: 640px) {
+  :root { --space-5: 20px; --space-6: 24px; }
+  .container { padding-inline: 14px; }
+  .page-content { padding: 16px 14px 24px; }
+  .topbar { gap: 8px; padding: 10px 12px; }
+  .topbar-location { min-width: 0; flex: 1 1 auto; }
+  .topbar-actions { gap: 8px; padding-inline-start: 8px; }
+  .topbar-user-name { max-width: 105px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page-header, .panel-header, .section-header { flex-wrap: wrap; }
+  .page-header > *, .panel-header > * { max-width: 100%; }
+  .card, .panel, .auth-card { padding: clamp(14px, 4vw, 20px); }
+  .appointment-card { align-items: flex-start; }
+  .appointment-time { min-width: 0; flex: 1 1 100%; }
+  .pharmacy-actions { grid-template-columns: minmax(0, 1fr); }
+  .map-card, .map-frame { min-height: 300px; }
+  .footer-inner { flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+  .page-content { padding-inline: 10px; }
+  .container { padding-inline: 10px; }
+  .topbar-user { display: none; }
+  .topbar-actions { border-inline-start: 0; padding-inline-start: 0; }
+  .doctor-photo { width: 64px; height: 64px; }
+  .btn { padding-inline: 12px; }
+}
+
+@media (min-width: 1200px) {
+  .page-content { padding-inline: clamp(28px, 3vw, 48px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+.sidebar-backdrop[hidden] { display: none !important; }
+.sidebar-backdrop {
+  position: fixed; inset: 0; z-index: 90; display: block;
+  width: 100%; height: 100%; border: 0; border-radius: 0;
+  background: rgba(12, 31, 38, .42); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.sidebar-open { overflow: hidden; }
+@media (min-width: 900px) { .sidebar-backdrop { display: none !important; } }
+
+/* Auth artwork rules are centralized in auth-layout-fix.css and register-layout-fix.css.
+   Do not override their background-size/attachment with broad !important rules here. */
+@media(prefers-reduced-motion:reduce){.admin-quick-link{transition:none}}

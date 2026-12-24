@@ -1,0 +1,141 @@
+/* Shifaa workflow UI – screens and dialogs share the original design language. */
+.wf-screen{display:grid;gap:22px}.wf-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding:22px 24px;border-radius:18px;background:linear-gradient(115deg,#e8f5f2,#f7fbfa);border:1px solid #dcebe7}.wf-hero h2{margin:0 0 7px;color:#155e63;font-size:1.35rem}.wf-hero p{margin:0;color:#607775;line-height:1.8}.wf-eyebrow{font-size:.78rem;font-weight:800;color:#16808a;margin-bottom:7px}.wf-screen-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}.wf-col-4{grid-column:span 4}.wf-col-5{grid-column:span 5}.wf-col-6{grid-column:span 6}.wf-col-7{grid-column:span 7}.wf-col-8{grid-column:span 8}.wf-col-12{grid-column:span 12}.wf-panel{background:#fff;border:1px solid #e3ece9;border-radius:16px;padding:19px;min-width:0;box-shadow:0 5px 18px #173f4008}.wf-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}.wf-panel-head h3{margin:0;color:#21494b;font-size:1.02rem}.wf-muted{color:#718482;font-size:.9rem}.wf-stat{display:flex;align-items:center;gap:13px}.wf-stat-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#e9f5f2;color:#087780;flex:0 0 auto}.wf-stat strong{display:block;font-size:1.45rem;color:#23484a}.wf-stat span{font-size:.82rem;color:#718482}.wf-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}.wf-field{display:grid;gap:7px;margin-bottom:13px}.wf-field label{font-weight:700;color:#315456;font-size:.9rem}.wf-field input,.wf-field select,.wf-field textarea,.wf-search{width:100%;min-width:0;border:1px solid #d9e5e1;border-radius:10px;padding:11px 12px;background:#fff;color:#274648;font:inherit}.wf-field textarea{min-height:112px;resize:vertical}.wf-search{max-width:320px}.wf-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:10px;padding:10px 15px;background:#087780;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.wf-btn:hover{background:#075f67}.wf-btn.soft{background:#eaf4f1;color:#17666b}.wf-btn.soft:hover{background:#dcece7}.wf-btn.danger{background:#fff0ed;color:#b5483b}.wf-btn.warning{background:#fff6e6;color:#94631b}.wf-btn.small{padding:7px 10px;font-size:.82rem}.wf-badge{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#edf4f2;color:#476966;font-size:.78rem;font-weight:700;white-space:nowrap}.wf-badge.new{background:#e7f4ff;color:#27638d}.wf-badge.done{background:#e8f6ed;color:#267346}.wf-badge.pending{background:#fff5df;color:#93671d}.wf-badge.cancelled{background:#fff0ed;color:#a94b40}.wf-table-wrap{width:100%;overflow:auto;border:1px solid #e8efed;border-radius:12px}.wf-table{width:100%;border-collapse:collapse;min-width:650px}.wf-table th,.wf-table td{padding:12px 13px;border-bottom:1px solid #edf1ef;text-align:right;vertical-align:middle;font-size:.9rem}.wf-table th{background:#f6faf8;color:#58716e;font-weight:800;white-space:nowrap}.wf-table tr:last-child td{border-bottom:0}.wf-table td .wf-btn{margin:2px}.wf-empty{padding:28px 15px;text-align:center;color:#718482;background:#f7faf9;border:1px dashed #d8e5e0;border-radius:13px}.wf-empty strong{display:block;color:#365b5a;margin-bottom:5px}.wf-list{display:grid;gap:10px}.wf-list-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #e8efed;border-radius:12px}.wf-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#e7f3f0;color:#087780;font-weight:800;flex:0 0 auto}.wf-person{display:flex;align-items:center;gap:10px;min-width:0}.wf-person strong{display:block;color:#2a4b4c}.wf-person small{display:block;color:#7b8c89;margin-top:3px}.wf-dialog-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:#0e292bcc}.wf-dialog{width:min(620px,100%);max-height:min(90vh,850px);overflow:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 80px #0003}.wf-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.wf-dialog-head h2{margin:0;color:#126d72;font-size:1.25rem}.wf-dialog-close{border:0;background:#eef5f2;color:#476461;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}.wf-dialog-foot{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.wf-toast{position:fixed;z-index:11000;bottom:22px;left:22px;max-width:min(92vw,420px);padding:13px 18px;border-radius:12px;background:#17484a;color:white;box-shadow:0 8px 30px #0002}.wf-message{padding:15px;border:1px solid #e2ece8;border-radius:14px;background:#fff}.wf-message + .wf-message{margin-top:12px}.wf-message-body{white-space:pre-wrap;line-height:1.8;color:#486361}.wf-message-meta{display:flex;gap:9px;flex-wrap:wrap;color:#748783;font-size:.82rem;margin:8px 0 12px}.wf-reply{background:#f4f8f6;border-radius:11px;padding:12px;margin-top:12px}.wf-inline-check{display:flex;align-items:center;gap:8px;font-weight:600;color:#456361}.wf-inline-check input{width:auto}
+@media(max-width:900px){.wf-col-4,.wf-col-5,.wf-col-6,.wf-col-7,.wf-col-8{grid-column:span 6}}
+@media(max-width:620px){.wf-col-4,.wf-col-5,.wf-col-6,.wf-col-7,.wf-col-8,.wf-col-12{grid-column:1/-1}.wf-panel{padding:14px}.wf-hero{padding:17px}.wf-dialog{padding:18px}.wf-toolbar>*{flex:1 1 100%;max-width:none}.wf-list-item{align-items:flex-start;flex-direction:column}}
+.wf-badge.closed{background:#edf0f0;color:#657573}.wf-registration-note{padding:11px 13px;border-radius:10px;background:#edf7f4;color:#356360;font-size:.88rem;line-height:1.7;margin:10px 0}
+
+/* Patient medical overview and expanded vital-sign fields */
+.wf-medical-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wf-medical-metric-card{display:flex;align-items:center;gap:12px;min-width:0;padding:15px;background:#fff;border:1px solid #e3ece9;border-radius:15px;box-shadow:0 5px 18px #173f4008}
+.wf-medical-metric-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#e9f5f2;color:#087780}
+.wf-medical-metric-icon svg{width:20px;height:20px}
+.wf-medical-metric-label{display:block;color:#718482;font-size:.8rem;font-weight:700;margin-bottom:4px}
+.wf-medical-metric-value{display:block;color:#23484a;font-size:1.08rem;overflow-wrap:anywhere}
+.wf-medical-readout{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #d9e5e1;border-radius:10px;background:#f5faf8;color:#17666b;font-weight:800}
+.wf-medical-form-note{margin:5px 0 0;padding:12px 14px;border-radius:10px;background:#f4f8fb;color:#617b88;font-size:.84rem;line-height:1.8}
+@media(max-width:900px){.wf-medical-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wf-medical-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.wf-medical-metric-card{align-items:flex-start;padding:11px;gap:8px}.wf-medical-metric-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px}.wf-medical-metric-value{font-size:.98rem}}
+
+/* Patient account and medical-record refinements */
+.wf-section-kicker{display:block;margin-bottom:5px;color:#16808a;font-size:.73rem;font-weight:800;letter-spacing:.02em}
+.wf-medical-hero{align-items:center}
+.wf-medical-section{height:100%;border-color:#e0ebe7}
+.wf-medical-section .wf-panel-head>i{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#eaf5f1;color:#087780}
+.wf-medical-section .wf-field{margin-bottom:0}
+.wf-medical-section textarea{min-height:126px;line-height:1.75}
+.wf-medical-savebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 18px;border:1px solid #dcebe5;border-radius:14px;background:#f3faf7}
+.wf-medical-savebar strong,.wf-medical-savebar small{display:block}
+.wf-medical-savebar strong{color:#285451}
+.wf-medical-savebar small{margin-top:4px;color:#718482}
+.wf-db-note{display:flex;align-items:flex-start;gap:13px;margin-top:15px;padding:16px;border:1px solid #dce9f0;border-radius:14px;background:#f3f8fb;color:#31576a}
+.wf-db-note>i{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#e2f0f6;color:#286b85}
+.wf-db-note p{margin:5px 0 0;color:#657e89;line-height:1.8;font-size:.88rem}
+.wf-setting-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf2ef;cursor:pointer}
+.wf-setting-toggle:last-of-type{margin-bottom:14px}
+.wf-setting-toggle strong,.wf-setting-toggle small{display:block}
+.wf-setting-toggle strong{color:#315456;font-size:.9rem}
+.wf-setting-toggle small{margin-top:3px;color:#81918d;font-size:.78rem}
+.wf-setting-toggle input{width:18px;height:18px;accent-color:#087780;flex:0 0 auto}
+.wf-security-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.wf-security-grid>div{padding-block:8px;border-bottom:1px solid #edf2ef}
+.wf-security-grid p{margin:4px 0 0}
+.wf-security-grid>.wf-badge{justify-self:end}
+.wf-registration-note{max-width:100%;}
+
+/* Admin overview: clear hierarchy, quick navigation and live inbox preview */
+.admin-control-center{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.admin-control-intro{grid-column:span 4;padding:20px;border-radius:17px;background:linear-gradient(135deg,#0b6870,#174b55);color:#fff;box-shadow:0 12px 28px #0c596018}
+.admin-control-intro .wf-eyebrow{color:#bde8df}
+.admin-control-intro h2{margin:5px 0 8px;font-size:1.2rem;color:#fff}
+.admin-control-intro p{margin:0;color:#d7eeea;line-height:1.8;font-size:.88rem}
+.admin-quick-grid{grid-column:span 8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-quick-link{display:flex;align-items:center;gap:11px;min-height:82px;padding:13px;border:1px solid #e1ece8;border-radius:14px;background:#fff;color:#315456;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s}
+.admin-quick-link:hover{transform:translateY(-2px);border-color:#b7d9d0;box-shadow:0 9px 22px #174f4a10}
+.admin-quick-link>i{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:11px;background:#eaf5f1;color:#087780}
+.admin-quick-link strong,.admin-quick-link small{display:block}
+.admin-quick-link strong{font-size:.88rem}
+.admin-quick-link small{margin-top:3px;color:#81918d;font-size:.75rem}
+.admin-inbox-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin:0 0 24px;padding:17px 19px;border:1px solid #dcebe5;border-radius:15px;background:#f4faf7}
+.admin-inbox-strip h3{margin:0 0 4px;color:#285451;font-size:1rem}
+.admin-inbox-strip p{margin:0;color:#728681;font-size:.84rem}
+.admin-inbox-count{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#e1f1ec;color:#176b68;font-weight:800;font-size:.85rem}
+.admin-inbox-preview{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.admin-inbox-preview span{padding:6px 9px;border-radius:9px;background:#fff;border:1px solid #e4eeea;color:#5b7470;font-size:.78rem}
+@media(max-width:900px){.admin-control-intro{grid-column:span 12}.admin-quick-grid{grid-column:span 12}}
+@media(max-width:620px){.admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-quick-link{min-height:76px;padding:10px}.admin-inbox-strip{grid-template-columns:1fr}.admin-inbox-count{justify-self:start}.wf-security-grid{grid-template-columns:1fr}.wf-security-grid>.wf-badge{justify-self:start}.wf-medical-savebar{align-items:stretch}.wf-medical-savebar .wf-btn{width:100%}}
+@media(max-width:390px){.admin-quick-grid{grid-template-columns:1fr}}
+
+/* Admin invitation registration flow */
+.wf-admin-invitation-row{display:flex;align-items:end;gap:10px}
+.wf-admin-url-field{flex:1;min-width:0;margin:0}
+.wf-verify-invite{flex:0 0 auto;min-height:44px;white-space:nowrap}
+.wf-verify-invite:disabled{opacity:.65;cursor:wait}
+.wf-invite-status.success{color:#16734c}
+.wf-invite-status.error{color:#b42318}
+.wf-registration-result{padding:18px;border:1px solid #a8d8c2;border-radius:12px;background:#f0faf4;color:#17613f;line-height:1.8}
+@media(max-width:560px){.wf-admin-invitation-row{align-items:stretch;flex-direction:column}.wf-verify-invite{width:100%}}
+
+/* Medical record: compact, content-led panels without artificial blank height. */
+.wf-medical-section{height:auto;min-height:0;align-self:start}
+.wf-medical-section .wf-screen-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.wf-medical-section .wf-screen-grid>.wf-col-4{grid-column:auto;min-width:0}
+.wf-medical-section .wf-field{align-content:start}
+.wf-medical-section .wf-medical-readout{min-height:44px}
+.wf-medical-section .wf-medical-form-note{margin-top:12px}
+@media(max-width:900px){.wf-medical-section .wf-screen-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wf-medical-section .wf-screen-grid{grid-template-columns:minmax(0,1fr);gap:10px}.wf-medical-section .wf-screen-grid>.wf-col-4{grid-column:auto}}
+
+/* Admin moderation controls */
+.wf-badge.warning{background:#fff6e6;color:#94631b}.wf-admin-actions{min-width:190px}.wf-admin-actions .wf-btn{white-space:nowrap}.wf-hero.compact{padding:14px 16px;margin-bottom:16px}.wf-hero.compact h2{font-size:1.05rem}.wf-hero.compact p{font-size:.86rem}
+@media(max-width:620px){.wf-admin-actions{min-width:180px}.wf-admin-actions .wf-btn{font-size:.76rem;padding:6px 8px}}
+
+/* Doctor registration/profile fields and consistent micro-interactions */
+.wf-doctor-profile-summary .wf-panel{min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.wf-doctor-profile-summary strong{color:#23484a;font-size:1.02rem;overflow-wrap:anywhere}
+.wf-doctor-profile-form .wf-field{min-width:0}
+.wf-screen{animation:wfScreenEnter .28s ease both;transform-origin:top center}
+@keyframes wfScreenEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sidebar-nav .nav-item,.sidebar-bottom .nav-item,.day-tab,.wf-btn,.btn,.admin-quick-link{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.sidebar-nav .nav-item:active,.sidebar-bottom .nav-item:active,.day-tab:active,.wf-btn:active,.btn:active,.admin-quick-link:active{transform:scale(.975)}
+.sidebar-nav .nav-item.active,.sidebar-bottom .nav-item.active,.day-tab.is-active{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
+button:focus-visible,a:focus-visible{outline:3px solid #54a9a1;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.wf-screen{animation:none!important}.sidebar-nav .nav-item,.sidebar-bottom .nav-item,.day-tab,.wf-btn,.btn,.admin-quick-link{transition:none!important}}
+
+
+/* Registration role selector and role-specific form clarity */
+.account-role-group{padding:15px 16px;border:1px solid #cfe5e1;border-radius:14px;background:#f4fbf9;margin-bottom:14px}
+.account-role-group .form-label{font-weight:800;color:#145b60}
+.account-role-group .form-input{background:#fff;border-color:#b9d9d4}
+.wf-registration-note{padding:12px 14px;margin:0 0 16px;border-radius:12px;background:#edf7f5;color:#32666a;line-height:1.8;font-size:.92rem}
+
+/* Clear, visible account-type choices on registration */
+.account-role-group select.form-input:not(.wf-role-native-select){display:block!important;position:static!important;width:100%!important;height:48px!important;padding:10px 14px!important;margin:8px 0 6px!important;overflow:visible!important;clip:auto!important;white-space:normal!important;border:1px solid #b9d9d4!important;border-radius:10px!important;background:#fff!important;color:#234b4e!important;font:inherit!important;cursor:pointer}
+.account-role-group select.form-input:not(.wf-role-native-select):focus{outline:3px solid #54a9a155;border-color:#087780!important}
+
+
+/* Registration account-role selector */
+.wf-role-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+.wf-role-choice{appearance:none;border:1px solid #d8e5e3;background:#fff;border-radius:14px;padding:14px 10px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#294b4d;cursor:pointer;text-align:center;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.wf-role-choice:hover{border-color:#78aaa6;transform:translateY(-1px)}
+.wf-role-choice:focus-visible{outline:3px solid rgba(0,109,119,.25);outline-offset:2px}
+.wf-role-choice.is-selected{border:2px solid #006d77;background:#eef8f6;box-shadow:0 5px 16px rgba(0,109,119,.10)}
+.wf-role-choice-icon{font-size:1.55rem;line-height:1.2}
+.wf-role-choice strong{font-size:.98rem}
+.wf-role-choice small{font-size:.73rem;line-height:1.5;color:#647b7b}
+.wf-role-native-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.wf-doctor-registration-fields,.wf-admin-invitation{margin:14px 0;padding:15px;border:1px solid #dce9e7;border-radius:14px;background:#fbfdfc}
+.wf-doctor-registration-heading,.wf-admin-invitation-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;color:#24585a}
+.wf-doctor-registration-heading span,.wf-admin-invitation-heading span{font-size:.82rem;color:#647b7b;line-height:1.6}
+.wf-doctor-registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wf-invite-status{font-size:.83rem;line-height:1.7;margin:10px 0 0;color:#65736f}
+.wf-invite-status.error{color:#b42318}.wf-invite-status.success{color:#16734b}
+@media(max-width:560px){.wf-role-choice-grid{grid-template-columns:1fr}.wf-role-choice{min-height:76px;display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;text-align:right;justify-items:start;padding:10px 14px}.wf-role-choice-icon{grid-row:1/3}.wf-role-choice small{font-size:.75rem}.wf-doctor-registration-grid{grid-template-columns:1fr}.wf-doctor-field-wide{grid-column:auto}}
+
+/* The native role select remains the accessible control behind the visual role cards. */
+.account-role-group select.form-input.wf-role-native-select {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important;
+}
+.wf-doctor-registration-fields[hidden], .wf-admin-invitation[hidden] { display: none !important; }
+
+.auth-form[hidden] { display: none !important; }

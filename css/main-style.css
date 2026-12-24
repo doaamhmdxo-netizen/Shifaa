@@ -1,0 +1,1037 @@
+/* ==========================================================
+   main-style.css
+   الأساسيات المشتركة لكل صفحات شفاء:
+   المتغيرات، الـ Reset، الأزرار، الحقول، الكروت، الـ container،
+   الـ Navbar، الـ Footer، وتصميم صفحات الحساب (دخول، إنشاء حساب...)
+   الخط Tajawal بيتحمّل من الـ <head> في كل صفحة (مش من هنا)
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1) المتغيرات (Design Tokens)
+   بنكتب القيم مرة واحدة هنا، وأي ملف تاني بينادي عليها بـ var(...)
+   لو عايزة تغيّري لون في المشروع كله، غيّريه من هنا بس
+   ---------------------------------------------------------- */
+:root {
+  /* الألوان (تقريبية من الصور) */
+  --color-primary: #0b7b80;
+  --color-primary-hover: #096a6e;       /* لون الزرار لما نعدّي عليه بالماوس */
+  --color-primary-dark: #17393f;
+  --color-primary-soft: #e3f1ee;
+  --color-primary-soft-hover: #d3e9e4;
+  --color-background: #f4f8fa;
+  --color-surface: #ffffff;
+  --color-text: #17393f;
+  --color-text-muted: #6b7a80;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.75);
+  --color-border: #e2e8ec;
+  --color-accent-light: #cdefc9;
+  --color-warning-bg: #fff0c9;
+  --color-warning-text: #a66a00;
+  --color-rating: #b8860b;
+  --color-neutral-badge: #e9edef;
+
+  /* الخط */
+  --font-family: "Tajawal", Arial, sans-serif; /* Arial بديل لو الخط ماتحملش */
+
+  /* مقاسات النصوص بـ rem (1rem = 16px)
+     clamp(أصغر, متحرك, أكبر): الحجم بيتغير لوحده حسب عرض الشاشة */
+  --font-size-h1: clamp(1.625rem, 1.3rem + 1.4vw, 2rem);
+  --font-size-h2: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  --font-size-h3: 1.125rem;
+  --font-size-stat: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem);
+  --font-size-body: 0.9375rem;
+  --font-size-input: 0.875rem;
+  --font-size-label: 0.8125rem;
+  --font-size-small: 0.75rem;
+  --font-size-tiny: 0.6875rem;
+
+  /* الأوزان */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-extra-bold: 800;
+
+  /* زوايا الحواف */
+  --radius-button: 10px;
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-image: 20px;
+  --radius-pill: 999px;
+
+  /* مقاسات الحقول والأزرار */
+  --height-input: 48px;
+  --height-button: 46px;
+
+  /* المسافات */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* مقاسات التخطيط */
+  --container-max-width: 1200px;
+  --navbar-links-gap: clamp(24px, 11vw, 160px); /* المسافة بين اللوجو وروابط الـ Navbar (تقريبية) */
+
+  /* ظل خفيف للكروت */
+  --shadow-card: 0 4px 16px rgba(23, 57, 63, 0.06);
+}
+
+/* ----------------------------------------------------------
+   2) Reset بسيط
+   بيشيل الفروق الافتراضية بين المتصفحات عشان نبدأ من أرضية واحدة
+   ---------------------------------------------------------- */
+
+/* border-box: الـ padding والـ border يتحسبوا جوه العرض، فالحسابات أسهل */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;                  /* نحترم حجم الخط اللي ضابطه المستخدم في المتصفح */
+  -webkit-text-size-adjust: 100%;   /* يمنع الموبايل من تكبير النص لوحده */
+}
+
+/* الصور ما تطلعش بره الشاشة، وblock عشان تختفي المسافة الصغيرة تحتها */
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* الأزرار والحقول بتاخد خط الصفحة (المتصفح بيدّيها خط مختلف افتراضيًا) */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ul {
+  list-style: none;
+}
+
+/* إطار التركيز: مهم لمن يستخدم الكيبورد (Tab) عشان يعرف هو واقف فين */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------
+   3) تنسيق الـ body واتجاه الصفحة
+   التصميم عربي RTL. الاتجاه مش بنكتبه هنا في الـ CSS،
+   بنحطه في أول سطر في كل صفحة: <html lang="ar" dir="rtl">
+   السبب: زر اللغة هيبدّل dir بين rtl و ltr بالـ JavaScript،
+   والتصميم هينقلب لوحده لأننا بنستخدم Logical Properties
+   (زي margin-inline-start و padding-inline) بدل left/right
+   ---------------------------------------------------------- */
+body {
+  min-height: 100vh;
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased; /* خط أنعم على الشاشات */
+}
+
+/* ----------------------------------------------------------
+   4) container
+   بيحدد أقصى عرض للمحتوى ويوسّطه، وبيدّي مسافة جانبية
+   بتكبر مع حجم الشاشة
+   ---------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .container {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* ----------------------------------------------------------
+   5) الأزرار
+   .btn هو الأساس (الشكل والمقاس)، وبنضيف معاه واحد من الأنواع:
+   btn-primary / btn-soft / btn-light / btn-accent
+   مثال: class="btn btn-primary btn-block"
+   ---------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);                 /* مسافة بين النص والأيقونة */
+  height: var(--height-button);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-button);
+  font-size: var(--font-size-input);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s, transform 0.1s;
+}
+
+/* إحساس بسيط إن الزرار اتداس */
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* الزرار الأساسي (أخضر غامق) */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* زرار ناعم (خلفية أخضر فاتح ونص primary) زي "تفاصيل الموعد" */
+.btn-soft {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.btn-soft:hover {
+  background-color: var(--color-primary-soft-hover);
+}
+
+/* زرار أبيض زي "استكشف التخصصات" */
+.btn-light {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-light:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* زرار أخضر فاتح، بيتحط جوه الكارت الغامق */
+.btn-accent {
+  background-color: var(--color-accent-light);
+  color: var(--color-primary-dark);
+}
+
+/* بيخلي الزرار ياخد عرض الحاوية كله */
+.btn-block {
+  width: 100%;
+}
+
+/* ----------------------------------------------------------
+   6) حقول الإدخال
+   .form-group: بتلم الـ label مع الحقل مع رسالة التلميح
+   ---------------------------------------------------------- */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.form-input {
+  width: 100%;
+  height: var(--height-input);
+  padding-inline: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  font-size: var(--font-size-input);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* لما نكتب في الحقل: الإطار يبقى primary */
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* نص صغير تحت الحقل (تلميح) */
+.form-hint {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* حقل الباسورد: الزرار "إظهار" بيتحط جوه الحقل في الجهة الأخيرة
+   inset-inline-end: في العربي بتبقى الشمال، وفي الإنجليزي اليمين */
+.password-field {
+  position: relative;
+}
+
+.password-field .form-input {
+  padding-inline-end: 72px; /* مساحة فاضية عشان النص ما يتداخلش مع زرار "إظهار" */
+}
+
+.toggle-password {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--font-size-small);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+/* مربع الاختيار (Checkbox) مع النص بتاعه */
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.form-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary); /* لون الاختيار بتاع المتصفح يبقى primary */
+}
+
+/* ----------------------------------------------------------
+   7) الكروت
+   .card: كارت أبيض عادي
+   .card-dark: كارت غامق بنص أبيض
+   .info-box: صندوق معلومات أخضر فاتح
+   ---------------------------------------------------------- */
+.card {
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-dark {
+  padding: var(--space-5);
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-on-dark);
+  border-radius: var(--radius-card);
+}
+
+.info-box {
+  padding: var(--space-4);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-input);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* لينك عادي أخضر عريض (زي "إنشاء حساب جديد") */
+.link {
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ----------------------------------------------------------
+   8) الـ Navbar (الشريط العلوي لصفحات الحساب)
+   الشكل: [لوجو + شعار] ... [المساعدة · العربية]
+   ---------------------------------------------------------- */
+.navbar {
+  background-color: var(--color-surface);
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  padding-block: var(--space-4);
+}
+
+/* اللوجو والشعار فوق بعض */
+.navbar-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.navbar-logo {
+  font-size: 2rem;
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.navbar-tagline {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* روابط "المساعدة" وزر اللغة */
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: var(--navbar-links-gap);
+}
+
+.navbar-link {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+}
+
+.navbar-link:hover {
+  color: var(--color-primary);
+}
+
+/* النقطة الفاصلة (·) بين الروابط بنرسمها بالـ CSS عشان ما نكتبهاش في الـ HTML */
+.navbar-links > * + *::before {
+  content: "·";
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* على الكمبيوتر: Navbar أطول واللوجو أكبر (زي التصميم) */
+@media (min-width: 900px) {
+  .navbar-inner {
+    padding-block: var(--space-5);
+  }
+
+  .navbar-logo {
+    font-size: 2.5rem;
+  }
+}
+
+/* على الموبايل: اللوجو في ناحية والروابط في الناحية التانية */
+@media (max-width: 600px) {
+  .navbar-inner {
+    justify-content: space-between;
+  }
+
+  .navbar-links {
+    margin-inline-start: 0;
+  }
+}
+
+/* ----------------------------------------------------------
+   9) الـ Footer (الشريط السفلي)
+   الشكل: [سياسة الخصوصية · الشروط] ... [شفاء / القاهرة والجيزة · نموذج واجهة]
+   ---------------------------------------------------------- */
+.footer {
+  padding-block: var(--space-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;           /* لو مفيش مكان، العناصر تنزل سطر تحت */
+  gap: var(--space-3);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer-links a:hover {
+  color: var(--color-primary);
+}
+
+/* نقطة فاصلة بين لينكات الـ Footer */
+.footer-links > * + *::before {
+  content: "·";
+  margin-inline-end: var(--space-2);
+}
+
+/* على الموبايل: كل حاجة في النص وتحت بعض */
+@media (max-width: 600px) {
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ----------------------------------------------------------
+   10) صفحات الحساب: الهيكل العام والفورم
+   (تسجيل الدخول، إنشاء حساب، استعادة كلمة المرور...)
+   ---------------------------------------------------------- */
+
+/* الصفحة عمود: الـ Navbar فوق، المحتوى ياخد المساحة الباقية، الـ Footer تحت */
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #102d3b;
+}
+
+/* الـ Navbar والـ Footer بعرض الصفحة كله (مش محصورين في 1200px) زي التصميم */
+.auth-page .container {
+  max-width: none;
+}
+
+@media (min-width: 900px) {
+  .auth-page .container {
+    padding-inline: clamp(24px, 3.3vw, 48px);
+  }
+}
+
+.auth-header {
+  margin-bottom: var(--space-5);
+}
+
+.auth-title {
+  font-size: var(--font-size-h1);
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.auth-subtitle {
+  margin-top: var(--space-2);
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+/* الفورم: العناصر تحت بعض بمسافة ثابتة */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* حقول وأزرار صفحات الحساب أطول وحواف أنعم من الافتراضي (زي التصميم) */
+.auth-form .form-input {
+  height: 52px;
+  border-radius: 14px;
+}
+
+.auth-form .btn {
+  height: 50px;
+  border-radius: 12px;
+  font-size: var(--font-size-body);
+}
+
+.auth-form .info-box {
+  font-size: var(--font-size-label);
+}
+
+/* "نسيت كلمة المرور؟": في أول الصف (يمين في العربي) */
+.auth-forgot {
+  align-self: flex-start;
+  font-size: var(--font-size-small);
+}
+
+/* "لسه معندكش حساب؟" */
+.auth-switch {
+  text-align: center;
+  font-size: var(--font-size-label);
+}
+
+/* الملحوظة الصغيرة تحت */
+.auth-note {
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ----------------------------------------------------------
+   11) صفحات الحساب: المسرح (صورة خلفية + كارت الفورم)
+   الفكرة: الكارت في عمود، والصورة في عمود جنبه، فالكارت مش بيغطي الصورة
+   الصورة بتتلاشى في لون الخلفية الغامق بتدرّج عشان المنظر يبان متصل
+   ---------------------------------------------------------- */
+
+/* المسرح: grid. على الموبايل عمود واحد (الصورة فوق والكارت تحتها) */
+.auth-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background-color: var(--color-primary-dark);
+}
+
+/* الصورة: خلفية من الـ CSS (المسار نسبي لملف الـ CSS ده)
+   cover: تملى المساحة من غير ما تتشوه، و center 25%: القص يبدأ من فوق عشان الوشوش تفضل ظاهرة
+   order: -1: تظهر الأول على الموبايل رغم إنها تاني عنصر في الـ HTML */
+.auth-photo {
+  position: relative;
+  order: -1;
+  min-height: 240px;
+  background-image: url("../images/auth-background.jpg");
+  background-size: cover;
+  background-position: center 25%;
+  background-repeat: no-repeat;
+}
+
+/* طبقة تدرّج فوق الصورة: على الموبايل بتخلي أسفلها يدوب في لون الكارت */
+.auth-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--color-primary-dark) 0%, transparent 45%);
+  pointer-events: none;   /* الطبقة دي ما تمنعش الضغط على اللي تحتها */
+}
+
+/* الكلام فوق الصورة: مخفي على الموبايل عشان ما يزحمش */
+.auth-caption {
+  display: none;
+}
+
+.auth-caption-title {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.4;
+}
+
+.auth-caption-text {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-input);
+  color: var(--color-text-on-dark-muted);
+}
+
+/* عمود الكارت: z-index عشان الكارت يطلع فوق الصورة على الموبايل */
+.auth-card-zone {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+/* الكارت الأبيض
+   margin-top سالب على الموبايل: بيطلع فوق أسفل الصورة (جزء الجسم مش الوشوش) */
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  margin-top: -48px;
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* الحقول جوه الكارت خلفيتها فاتحة شوية عشان تبان على الأبيض */
+.auth-card .form-input {
+  background-color: var(--color-background);
+}
+
+/* ---------- من 900px وطالع (الكمبيوتر) ---------- */
+@media (min-width: 900px) {
+  /* عمودين: الكارت (40% بحد أدنى 480px) والصورة الباقي
+     في العربي أول عمود يمين، فالكارت يمين والصورة شمال */
+  .auth-stage {
+    grid-template-columns: minmax(480px, 40%) minmax(0, 1fr);
+  }
+
+  .auth-card-zone {
+    align-items: center;               /* الكارت في نص العمود طوليًا */
+    padding: var(--space-7) var(--space-5);
+  }
+
+  .auth-card {
+    margin-top: 0;
+    padding: 40px;
+  }
+
+  /* الصورة ترجع لمكانها الطبيعي وتتمدد على طول الصف */
+  .auth-photo {
+    order: 0;
+    min-height: 0;
+  }
+
+  /* تدرّجين: الأول يدوّب حافة الصورة اللي جنب الكارت في اللون الغامق (to left لأن الكارت يمين)
+     والتاني غامق من تحت عشان الكلام يتقرا */
+  .auth-photo::after {
+    background:
+      linear-gradient(to left, var(--color-primary-dark) 0%, transparent 30%),
+      linear-gradient(to top, rgba(10, 35, 40, 0.85) 0%, transparent 50%);
+  }
+
+  /* في الإنجليزي (ltr) الكارت يبقى شمال، فاتجاه التدرّج ينعكس */
+  html[dir="ltr"] .auth-photo::after {
+    background:
+      linear-gradient(to right, var(--color-primary-dark) 0%, transparent 30%),
+      linear-gradient(to top, rgba(10, 35, 40, 0.85) 0%, transparent 50%);
+  }
+
+  /* الكلام: في أسفل الصورة (على الجسم مش الوشوش) فوق التدرّج الغامق */
+  .auth-caption {
+    display: block;
+    position: absolute;
+    inset-inline: var(--space-6);
+    bottom: var(--space-6);
+    z-index: 1;
+    max-width: 440px;
+    color: var(--color-text-on-dark);
+  }
+}
+/* ----------------------------------------------------------
+   12) عناصر نصية مشتركة (بتتكرر في أكتر من صفحة حساب)
+   ---------------------------------------------------------- */
+
+/* Eyebrow: سطر صغير أخضر عريض فوق العنوان (زي "استعادة الوصول") */
+.eyebrow {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-small);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+/* عنوان جوه صندوق المعلومات (.info-box) */
+.info-box-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+/* ----------------------------------------------------------
+   13) محتوى صفحات الحساب اللي مفيهاش فورم (رسايل ونتايج)
+   نفس مسافات وأحجام .auth-form، بس لعنصر مش <form>
+   ---------------------------------------------------------- */
+.auth-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-content .btn {
+  height: 50px;
+  border-radius: 12px;
+  font-size: var(--font-size-body);
+}
+
+.auth-content .info-box {
+  font-size: var(--font-size-label);
+}
+
+/* الزرار الناعم وهو disabled (زي عدّاد إعادة الإرسال): يفضل واضح زي التصميم مش باهت */
+.btn-soft:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn-soft:disabled:hover {
+  background-color: var(--color-primary-soft);
+}
+/* ----------------------------------------------------------
+   14) عناصر إضافية لصفحات الحساب
+   ---------------------------------------------------------- */
+
+/* نص مخفي بصريًا لكن قارئ الشاشة بيقراه (للـ labels اللي مش ظاهرة في التصميم) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* خانات رمز التحقق (OTP): dir="ltr" عشان الخانة الأولى تبقى شمال والرمز يتقرا صح */
+.otp-group {
+  display: flex;
+  gap: var(--space-2);
+  direction: ltr;
+}
+
+.otp-input {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 64px;
+  height: 56px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.otp-input::placeholder {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.otp-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* نص إعادة الإرسال: رمادي وهو مقفول، وأخضر لما يبقى مفتوح */
+.resend-text {
+  align-self: center;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.resend-text:not(:disabled) {
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+/* الإيميل المخفي جزئيًا (a••••@example.com) */
+.auth-email {
+  font-weight: var(--weight-bold);
+}
+
+/* ----------------------------------------------------------
+   14) تحسين واجهات الدخول: صورة طبية ممتدة وكارت واضح
+   الصورة الأصلية التي اختارتها صاحبة المشروع هي خلفية كل صفحات الحساب.
+   ---------------------------------------------------------- */
+.auth-page .navbar {
+  z-index: 5;
+  background: rgba(9, 35, 48, 0.94);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.auth-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 76px);
+  padding: clamp(28px, 5vh, 64px) clamp(20px, 5vw, 76px);
+  overflow: hidden;
+  background: #102d3b;
+}
+
+.auth-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  min-height: 100%;
+  order: 0;
+  background-image: url("../images/auth-background.jpg");
+  background-size: cover;
+  background-position: center center;
+}
+
+.auth-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 30, 42, .12) 0%, rgba(8, 30, 42, .06) 48%, rgba(8, 30, 42, .22) 100%),
+    linear-gradient(0deg, rgba(8, 30, 42, .48) 0%, transparent 42%);
+}
+
+/* كارت النموذج على يسار الصورة حتى تظل الطبيبة والمريضة واضحتين */
+.auth-card-zone {
+  width: min(100%, 510px);
+  min-height: 0;
+  margin-right: auto;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 510px;
+  margin: 0;
+  padding: clamp(26px, 3vw, 42px);
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: 26px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 24px 70px rgba(4, 25, 37, .28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.auth-header { margin-bottom: 26px; }
+.auth-title { color: #123747; }
+.auth-subtitle { color: #647681; line-height: 1.8; }
+.auth-caption {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  right: clamp(22px, 5vw, 76px);
+  bottom: clamp(24px, 5vh, 58px);
+  max-width: min(42vw, 470px);
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0,0,0,.3);
+}
+.auth-caption-title { font-size: clamp(1.35rem, 2vw, 2rem); }
+.auth-caption-text { color: rgba(255,255,255,.92); line-height: 1.8; }
+
+.auth-card .form-input {
+  background-color: #f5f8fa;
+  border-color: #dce6eb;
+}
+.auth-card .form-input:focus {
+  border-color: #168c91;
+  box-shadow: 0 0 0 3px rgba(22,140,145,.13);
+}
+.auth-card .btn-primary {
+  box-shadow: 0 8px 20px rgba(16, 112, 119, .18);
+}
+
+/* الإنجليزية تنقل الكارت إلى اليمين حتى يظل توزيع الصورة متوازنًا */
+html[dir="ltr"] .auth-card-zone {
+  margin-right: 0;
+  margin-left: auto;
+}
+html[dir="ltr"] .auth-caption {
+  right: auto;
+  left: clamp(22px, 5vw, 76px);
+}
+
+@media (max-width: 899px) {
+  .auth-stage {
+    align-items: flex-start;
+    min-height: calc(100vh - 68px);
+    padding: 28px 18px 36px;
+  }
+  .auth-photo { background-position: 62% center; }
+  .auth-photo::after {
+    background: linear-gradient(90deg, rgba(8,30,42,.54), rgba(8,30,42,.12)),
+                linear-gradient(0deg, rgba(8,30,42,.28), transparent 65%);
+  }
+  .auth-card-zone {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 0;
+  }
+  .auth-card {
+    padding: 26px 22px;
+    background: rgba(255,255,255,.96);
+  }
+  .auth-caption { display: none; }
+}
+
+@media (max-width: 480px) {
+  .auth-stage { padding: 18px 12px 26px; }
+  .auth-card { border-radius: 20px; padding: 23px 18px; }
+  .auth-title { font-size: clamp(1.45rem, 6vw, 1.8rem); }
+}
+
+
+/* English presentation for authentication pages */
+body.language-en {
+  font-family: Arial, Helvetica, sans-serif;
+}
+body.language-en .auth-card,
+body.language-en .navbar,
+body.language-en .auth-hero,
+body.language-en .auth-footer {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* ==========================================================
+   Shifaa UI polish – shared public/auth header and footer
+   ========================================================== */
+.navbar {
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid rgba(20, 55, 70, .08);
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 6px 24px rgba(16, 45, 60, .045);
+  backdrop-filter: blur(14px);
+}
+.navbar-inner {
+  min-height: 76px;
+  justify-content: space-between;
+  gap: 20px;
+}
+.navbar-brand { text-decoration: none; }
+.navbar-logo { letter-spacing: -.04em; }
+.navbar-tagline { margin-top: 3px; }
+.navbar-links {
+  margin-inline-start: auto;
+  gap: clamp(12px, 2vw, 26px);
+}
+.navbar-links > * + *::before { content: none; }
+.navbar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.navbar-link:hover { background: var(--color-primary-soft); }
+#language-toggle {
+  border: 1px solid var(--color-border);
+  color: var(--color-primary-dark);
+  background: #fff;
+}
+#language-toggle:hover { border-color: var(--color-primary); }
+.footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(20,55,70,.09);
+  background: rgba(255,255,255,.9);
+}
+.footer-inner { min-height: 66px; }
+.footer-links { flex-wrap: wrap; gap: 8px 18px; }
+.footer-links > * + *::before { content: none; }
+.footer-links a { padding: 5px 0; }
+.footer-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) {
+  .navbar-inner { min-height: 66px; padding-block: 10px; }
+  .navbar-logo { font-size: 1.8rem; }
+  .navbar-tagline { font-size: .68rem; }
+  .navbar-links { gap: 6px; }
+  .navbar-link { min-height: 36px; padding: 6px 9px; }
+  .footer-inner { padding-block: 16px; }
+}
+
+.shifaa-toast {
+  position: fixed;
+  inset-inline: 18px;
+  bottom: 22px;
+  z-index: 9999;
+  width: fit-content;
+  max-width: min(92vw, 440px);
+  margin-inline: auto;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  color: #fff;
+  background: #17393f;
+  box-shadow: 0 12px 34px rgba(10,35,45,.22);
+  font: 600 14px/1.6 inherit;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.shifaa-toast.is-visible { opacity: 1; transform: translateY(0); }

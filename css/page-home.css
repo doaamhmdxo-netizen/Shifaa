@@ -1,0 +1,386 @@
+/* ==========================================================
+   page-home.css
+   تنسيق أقسام الصفحة الرئيسية للمريض (index.html) فقط
+   بيعتمد على متغيرات main-style.css وكلاساته (.card, .btn, .card-dark)
+   Mobile-first: التنسيق الأساسي للموبايل، والـ media queries بتوسّعه للشاشات الكبيرة
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   2) التحية والتاريخ
+   العنوان يمين، والتاريخ شمال، وبينزلوا تحت بعض لو الشاشة ضيقة
+   ---------------------------------------------------------- */
+.greeting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.greeting-title {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.75rem);
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.greeting-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.greeting-health-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.greeting-health-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+
+.greeting-text {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.greeting-date {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ----------------------------------------------------------
+   3) بانر الترحيب (Hero)
+   موبايل: عمود (النص وتحته الصورة)
+   من 900px: صف (النص يمين والصورة شمال ملزوقة في طرف البانر)
+   overflow: hidden بيقص الصورة على حواف البانر الدايرية
+   ---------------------------------------------------------- */
+.hero-banner {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-5);
+  background-color: var(--color-primary-soft);
+  border-radius: var(--radius-image);
+  overflow: hidden;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.hero-title {
+  font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem);
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.hero-desc {
+  color: var(--color-text-muted);
+}
+
+.hero-note {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+
+/* الزرارين جنب بعض، وينزلوا تحت بعض لو مفيش مكان */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* على الموبايل: الصورة بعرض البانر وارتفاع ثابت
+   object-fit: cover بيقص الصورة من غير ما يشوّهها */
+.hero-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .hero-banner {
+    flex-direction: row;
+  }
+
+  .hero-text {
+    flex: 1;
+    padding: var(--space-6);
+  }
+
+  /* الصورة تاخد 34% من عرض البانر وتتمدد على طول البانر كله */
+  .hero-image {
+    width: 34%;
+    height: auto;
+    align-self: stretch;
+  }
+}
+
+/* ----------------------------------------------------------
+   4) كروت الإحصائيات
+   موبايل: كارت تحت كارت. من 640px: ٣ كروت جنب بعض
+   ---------------------------------------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* .stat-card مضاف على .card، فبياخد الأبيض والحواف والظل منه */
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stat-label {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+
+.stat-value {
+  font-size: var(--font-size-stat);
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.stat-note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ----------------------------------------------------------
+   5) الأقسام (عنوان القسم ولينك "عرض الكل")
+   ---------------------------------------------------------- */
+.section {
+  margin-top: var(--space-6);
+}
+
+/* العنوان يمين واللينك شمال */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section-title {
+  font-size: var(--font-size-h2);
+  font-weight: var(--weight-extra-bold);
+}
+
+/* لو العنوان لوحده (بدون .section-header) بنحط له مسافة تحته */
+.section > .section-title {
+  margin-bottom: var(--space-4);
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+.section-link:hover {
+  text-decoration: underline;
+}
+
+/* ----------------------------------------------------------
+   6) كارت الموعد القادم
+   [صورة الدكتور] [الاسم والتخصص والمكان] [التاريخ والوقت والزرار]
+   flex-wrap: الكارت ينزل تحت بعضه لو الشاشة ضيقة
+   ---------------------------------------------------------- */
+.appointment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* من 900px: كارت الموعد ياخد ثلثين والكارت الغامق ثلث */
+@media (min-width: 900px) {
+  .appointment-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.appointment-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.doctor-photo {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: var(--radius-card);
+  object-fit: cover;
+  object-position: 50% 25%;   /* بنركّز القص على الوش مش على النص */
+}
+
+/* flex: 1 1 180px: ياخد المساحة الفاضية، وينزل سطر جديد لو أقل من 180px */
+.appointment-doctor {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.doctor-name {
+  font-size: var(--font-size-h3);
+  font-weight: var(--weight-extra-bold);
+}
+
+.doctor-specialty {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+
+.doctor-location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.doctor-location svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* التاريخ والوقت والزرار تحت بعض (آخر الكارت) */
+.appointment-time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 150px;
+}
+
+.appointment-date {
+  font-size: var(--font-size-label);
+  font-weight: var(--weight-bold);
+}
+
+.appointment-hour {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.appointment-time .btn {
+  margin-top: var(--space-2);
+}
+
+/* موبايل صغير: التاريخ والزرار ياخدوا العرض كله تحت بيانات الدكتور */
+@media (max-width: 599px) {
+  .appointment-time {
+    flex-basis: 100%;
+  }
+}
+
+/* ----------------------------------------------------------
+   7) الكارت الغامق (دواءك أقرب ليك)
+   .pharmacy-card مضاف على .card-dark
+   margin-top: auto بتزق الزرار لآخر الكارت، فيتساوى مع ارتفاع كارت الموعد
+   ---------------------------------------------------------- */
+.pharmacy-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pharmacy-title {
+  font-size: var(--font-size-h3);
+  font-weight: var(--weight-extra-bold);
+}
+
+.pharmacy-text,
+.pharmacy-location {
+  font-size: var(--font-size-small);
+  color: var(--color-text-on-dark-muted);
+}
+
+.pharmacy-location {
+  margin-bottom: var(--space-3);
+}
+
+.pharmacy-card .btn {
+  margin-top: auto;
+}
+
+/* ----------------------------------------------------------
+   8) كروت التخصصات
+   auto-fit + minmax(200px, 1fr): العدد بيتحدد لوحده حسب العرض
+   (عمود على الموبايل الصغير، 2 على التابلت، 4 على الكمبيوتر) من غير media queries
+   ---------------------------------------------------------- */
+.specialties-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+/* الكارت كله لينك: الأيقونة يمين والنص جنبها */
+.specialty-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* لما نعدّي بالماوس الكارت يطلع شوية */
+.specialty-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(23, 57, 63, 0.1);
+}
+
+.specialty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-input);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* لازم يجي بعد قاعدة .page-content svg (نفس القوة، فالأحدث بيكسب) */
+.specialty-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.specialty-name {
+  font-size: 1rem;
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.3;
+}
+
+.specialty-text {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,136 @@
+/* ==========================================================
+   page-admin.css: تنسيق صفحة نظرة عامة للأدمن فقط
+   ========================================================== */
+
+/* ألوان الرسم البياني: متغيرات هنا عشان الـ JavaScript بيقراها من الـ CSS
+   (فمفيش لون مكتوب مرتين) */
+:root {
+  --color-chart-giza: #b9d7d0;
+  --color-chart-upcoming: #4f6470;
+  --color-chart-cancelled: #c47f5a;
+}
+
+/* ---------- الرسم + حالة المواعيد ----------
+   من 1000px: الرسم واسع (يمين) وحالة المواعيد عمود 300px */
+.charts-row {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+@media (min-width: 1000px) {
+  .charts-row {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+.chart-panel {
+  min-width: 0;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* حاوية الرسم: لازم ارتفاع ثابت وposition: relative عشان Chart.js يتحكم في المقاس */
+.chart-box {
+  position: relative;
+  height: 260px;
+}
+
+/* ---------- مفتاح الألوان (Legend) ---------- */
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.legend-dot-cairo,
+.legend-dot-done {
+  background-color: var(--color-primary);
+}
+
+.legend-dot-giza {
+  background-color: var(--color-chart-giza);
+}
+
+.legend-dot-upcoming {
+  background-color: var(--color-chart-upcoming);
+}
+
+.legend-dot-cancelled {
+  background-color: var(--color-chart-cancelled);
+}
+
+/* ---------- حالة المواعيد ---------- */
+.status-total {
+  margin-top: var(--space-4);
+  font-size: 2rem;
+  font-weight: var(--weight-extra-bold);
+  line-height: 1.2;
+}
+
+/* الشريط: flex بنسب (٧٢ و٢٠ و٨) فمفيش width مكتوب في الـ HTML
+   في المرحلة ب النسب هتيجي من البيانات */
+.status-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-block: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.status-bar-done {
+  flex: 72;
+  background-color: var(--color-primary);
+}
+
+.status-bar-upcoming {
+  flex: 20;
+  background-color: var(--color-chart-upcoming);
+}
+
+.status-bar-cancelled {
+  flex: 8;
+  background-color: var(--color-chart-cancelled);
+}
+
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+}
+
+.status-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* الاسم ياخد المساحة ويزق النسبة للآخر */
+.status-list li span:nth-child(2) {
+  flex: 1;
+}
+/* Status bar fills stay proportional when percentages are updated dynamically. */
+.status-bar { display: flex; min-width: 0; overflow: hidden; }
+.status-bar > [style*='width'] { flex: 0 0 auto; min-width: 0; }
